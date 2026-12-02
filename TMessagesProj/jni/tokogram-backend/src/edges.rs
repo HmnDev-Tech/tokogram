@@ -345,11 +345,11 @@ mod tests {
     #[test]
     fn threshold_is_strictly_greater_than_the_vote_count() {
         let mut image = vec![0; 128 * 128];
-        image[40 * 128..41 * 128].fill(255);
+        image[64 * 128..65 * 128].fill(255);
         assert!(vote_for_lines(&image, 128, 128).is_empty());
         assert!(vote_for_lines(&image, 128, 127)
             .iter()
-            .any(|l| l.theta == PI / 2.0));
+            .any(|line| (line.theta - PI / 2.0).abs() < f64::EPSILON));
     }
 
     #[test]
