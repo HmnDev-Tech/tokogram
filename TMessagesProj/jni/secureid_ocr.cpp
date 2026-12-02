@@ -32,52 +32,6 @@ namespace ocr{
         result.assign(lines, lines + count);
     }
 
-	void binarizeBitmapPart(uint32_t* inPixels, unsigned char* outPixels, size_t width, size_t height, size_t inStride, size_t outStride){
-		uint32_t histogram[256]={0};
-		uint32_t intensitySum=0;
-		for(unsigned int y=0;y<height;y++){
-			for(unsigned int x=0;x<width;x++){
-				uint32_t px=inPixels[y*inStride/sizeof(uint32_t)+x];
-				int l=(((px & 0xFF)+((px & 0xFF00) >> 8)+((px & 0xFF0000) >> 16))/3);
-				outPixels[y*outStride+x]=(unsigned char)l;
-				histogram[l]++;
-				intensitySum+=l;
-			}
-		}
-		int threshold=0;
-		double best_sigma = 0.0;
-
-		int first_class_pixel_count = 0;
-		int first_class_intensity_sum = 0;
-
-		for (int thresh = 0; thresh < 255; ++thresh) {
-			first_class_pixel_count += histogram[thresh];
-			first_class_intensity_sum += thresh * histogram[thresh];
-
-			double first_class_prob = first_class_pixel_count / (double) (width*height);
-			double second_class_prob = 1.0 - first_class_prob;
-
-			double first_class_mean = first_class_intensity_sum / (double) first_class_pixel_count;
-			double second_class_mean = (intensitySum - first_class_intensity_sum)
-									   / (double) ((width*height) - first_class_pixel_count);
-
-			double mean_delta = first_class_mean - second_class_mean;
-
-			double sigma = first_class_prob * second_class_prob * mean_delta * mean_delta;
-
-			if (sigma > best_sigma) {
-				best_sigma = sigma;
-				threshold = thresh;
-			}
-		}
-
-		for(unsigned int y=0;y<height;y++){
-			for(unsigned int x=0;x<width;x++){
-				uint32_t px=inPixels[y*inStride/sizeof(uint32_t)+x];
-				outPixels[y*outStride+x]=(px & 0xFF)<threshold && ((px & 0xFF00) >> 8)<threshold && ((px & 0xFF0000) >> 16)<threshold ? (unsigned char)255 : (unsigned char)0;
-			}
-		}
-	}
 }
 
 extern "C" JNIEXPORT jintArray Java_org_telegram_messenger_MrzRecognizer_findCornerPoints(JNIEnv* env, jclass clasz, jobject bitmap){
@@ -261,16 +215,15 @@ extern "C" JNIEXPORT jobjectArray Java_org_telegram_messenger_MrzRecognizer_bina
 		return NULL;
 	}
 
-	for(unsigned int y=0;y<height;y+=120){
-		for(unsigned int x=0; x<width; x+=120){
-			int partWidth=x+120<width ? 120 : (width-x);
-			int partHeight=y+120<height ? 120 : (height-y);
-			ocr::binarizeBitmapPart(&inPixels[(y*inInfo.stride/sizeof(uint32_t))+x], outPixels+(y*outInfo.stride)+x, partWidth, partHeight, inInfo.stride, outInfo.stride);
-		}
-	}
+    if (!tokogram_mrz_binarize(reinterpret_cast<const uint8_t*>(inPixels), outPixels,
+            width, height, inInfo.stride, outInfo.stride)) {
+        AndroidBitmap_unlockPixels(env, outBmp);
+        AndroidBitmap_unlockPixels(env, inBmp);
+        return nullptr;
+    }
 
 	// remove any single pixels without adjacent ones - these are usually noise
-	for(unsigned int y=height/2;y<height-1;y++){
+	for(unsigned int y=max(1u, height/2);y<height-1;y++){
 		unsigned int yOffset=y*outInfo.stride;
 		unsigned int yOffsetPrev=(y-1)*outInfo.stride;
 		unsigned int yOffsetNext=(y+1)*outInfo.stride;

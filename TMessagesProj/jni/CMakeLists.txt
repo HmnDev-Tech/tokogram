@@ -203,6 +203,7 @@ add_custom_command(
         "${TOKOGRAM_BACKEND_DIR}/Cargo.lock"
         "${TOKOGRAM_BACKEND_DIR}/rust-toolchain.toml"
         "${TOKOGRAM_BACKEND_DIR}/src/lib.rs"
+        "${TOKOGRAM_BACKEND_DIR}/src/binarize.rs"
         "${TOKOGRAM_BACKEND_DIR}/src/edges.rs"
         "${TOKOGRAM_BACKEND_DIR}/src/mrz.rs"
         "${TOKOGRAM_BACKEND_DIR}/src/secureid_ocr_nn.dat"

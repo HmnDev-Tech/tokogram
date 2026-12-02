@@ -1,3 +1,4 @@
+mod binarize;
 mod edges;
 mod mrz;
 
@@ -37,6 +38,32 @@ pub unsafe extern "C" fn tokogram_mrz_find_lines(
     if !lines.is_empty() {
         unsafe { send(context, lines.as_ptr(), lines.len()) };
     }
+}
+
+/// # Safety
+/// The caller supplies distinct bitmaps whose rows are valid for the given strides.
+#[no_mangle]
+pub unsafe extern "C" fn tokogram_mrz_binarize(
+    rgba: *const u8,
+    alpha: *mut u8,
+    width: usize,
+    height: usize,
+    rgba_stride: usize,
+    alpha_stride: usize,
+) -> bool {
+    let Some(rgba_len) = binarize::required_len(width, height, rgba_stride, 4) else {
+        return false;
+    };
+    let Some(alpha_len) = binarize::required_len(width, height, alpha_stride, 1) else {
+        return false;
+    };
+    if rgba.is_null() || alpha.is_null() {
+        return false;
+    }
+    let rgba = unsafe { slice::from_raw_parts(rgba, rgba_len) };
+    let alpha = unsafe { slice::from_raw_parts_mut(alpha, alpha_len) };
+    binarize::binarize(rgba, alpha, width, height, rgba_stride, alpha_stride);
+    true
 }
 
 /// # Safety
