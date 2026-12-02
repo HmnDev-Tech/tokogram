@@ -10492,6 +10492,21 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             button = new ButtonWithCounterView(context, null).setRound();
             button.setLoading(true);
             addView(button, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.FILL_HORIZONTAL, 0, 16, 0, 16));
+
+            if (activityMode == MODE_LOGIN) {
+                TextView qrLoginButton = new TextView(context);
+                qrLoginButton.setText(getString(R.string.ImportLogin));
+                qrLoginButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+                qrLoginButton.setGravity(Gravity.CENTER);
+                ThemeBind.textColor(qrLoginButton, Theme.key_windowBackgroundWhiteBlueText4);
+                ThemeBind.selectorBackground(qrLoginButton, Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector));
+                qrLoginButton.setOnClickListener(v -> {
+                    if (currentViewNum == VIEW_PAY) {
+                        setPage(VIEW_QR_LOGIN, true, null, false);
+                    }
+                });
+                addView(qrLoginButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.FILL_HORIZONTAL, 16, 0, 16, 0));
+            }
         }
 
         private Bundle params;
