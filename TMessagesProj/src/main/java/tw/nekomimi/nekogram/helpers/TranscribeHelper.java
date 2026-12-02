@@ -51,7 +51,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import app.exteraless.speech.VoskTranscriber;
+import app.tokogram.speech.VoskTranscriber;
 import tw.nekomimi.nekogram.utils.HttpClient;
 import xyz.nextalone.nagram.NaConfig;
 
@@ -98,8 +98,8 @@ public class TranscribeHelper {
         if (fragment == null) {
             return;
         }
-        final app.exteraless.settings.OpenExteraChatsActivity activity =
-                new app.exteraless.settings.OpenExteraChatsActivity(app.exteraless.settings.OpenExteraChatsActivity.SCREEN_MEDIA);
+        final app.tokogram.settings.OpenExteraChatsActivity activity =
+                new app.tokogram.settings.OpenExteraChatsActivity(app.tokogram.settings.OpenExteraChatsActivity.SCREEN_MEDIA);
         fragment.presentFragment(activity);
         AndroidUtilities.runOnUIThread(() -> activity.scrollToRow("transcribeProvider", () -> {}));
     }
@@ -438,11 +438,11 @@ public class TranscribeHelper {
             callback.accept(null, new Exception(getString(R.string.SystemSttRequiresAndroid13)));
             return;
         }
-        if (!app.exteraless.speech.SystemSttTranscriber.isAvailable()) {
+        if (!app.tokogram.speech.SystemSttTranscriber.isAvailable()) {
             callback.accept(null, new SetupRequiredException(getString(R.string.SystemSttServiceNone)));
             return;
         }
-        app.exteraless.speech.SystemSttTranscriber.transcribe(path, callback);
+        app.tokogram.speech.SystemSttTranscriber.transcribe(path, callback);
     }
 
     private static void requestVosk(String path, BiConsumer<String, Exception> callback) {

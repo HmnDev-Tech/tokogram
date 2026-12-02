@@ -222,7 +222,7 @@ def _write(rec: "LogRecord") -> None:
     if rec.tag.startswith("plugin."):
         plugin_id = rec.tag[len("plugin."):].split(".", 1)[0]
     try:
-        from app.exteraless.plugins import PythonBridge
+        from app.tokogram.plugins import PythonBridge
         if plugin_id:
             PythonBridge.log(plugin_id, f"[{rec.level.name}] {text}")
             return

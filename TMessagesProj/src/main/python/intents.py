@@ -67,11 +67,11 @@ def _context_to_dict(context) -> Dict[str, Any]:
 
 def _plugin_services():
     try:
-        from app.exteraless.plugins import PluginServices
+        from app.tokogram.plugins import PluginServices
         return PluginServices
     except Exception:
         from extera_utils.plugin_loader import engine_java_class
-        return engine_java_class("app.exteraless.plugins.PluginServices")
+        return engine_java_class("app.tokogram.plugins.PluginServices")
 
 
 def _as_list(value) -> list:

@@ -8,13 +8,13 @@
 
 package org.telegram.ui;
 
-import app.exteraless.appearance.AppearanceConfig;
-import app.exteraless.components.TranslateBeforeSendWrapper;
-import app.exteraless.drawer.DrawerContainer;
-import app.exteraless.drawer.MainMenuHelper;
-import app.exteraless.drawer.MainMenuItem;
-import app.exteraless.drawer.MainMenuLayout;
-import app.exteraless.utils.AppUtils;
+import app.tokogram.appearance.AppearanceConfig;
+import app.tokogram.components.TranslateBeforeSendWrapper;
+import app.tokogram.drawer.DrawerContainer;
+import app.tokogram.drawer.MainMenuHelper;
+import app.tokogram.drawer.MainMenuItem;
+import app.tokogram.drawer.MainMenuLayout;
+import app.tokogram.utils.AppUtils;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
@@ -3002,8 +3002,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         BirthdayController.getInstance(currentAccount).check();
-        additionNavigationBarHeight = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() && !MainTabsLayout.isBottomNavigationFloating() ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
-        additionFloatingButtonOffset = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
+        additionNavigationBarHeight = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() && !MainTabsLayout.isBottomNavigationFloating() ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
+        additionFloatingButtonOffset = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
 
         LastSeenHelper.preload();
 
@@ -3292,8 +3292,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         filterTabsView = null;
         selectedDialogs.clear();
 
-        additionNavigationBarHeight = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() && !MainTabsLayout.isBottomNavigationFloating() ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
-        additionFloatingButtonOffset = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
+        additionNavigationBarHeight = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() && !MainTabsLayout.isBottomNavigationFloating() ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
+        additionFloatingButtonOffset = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
 
         maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
 
@@ -3380,7 +3380,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         };
         // openExtera: полоса пилюль в строке поиска, вся логика — в PillStackController
-        app.exteraless.pillstack.PillStackController.attach(fragmentSearchField, fragmentSearchField.editText);
+        app.tokogram.pillstack.PillStackController.attach(fragmentSearchField, fragmentSearchField.editText);
         fragmentSearchField.setPadding(dp(4), dp(4), dp(4), dp(4));
         fragmentSearchField.setPivotX(0);
         fragmentSearchField.setPivotY(0);
@@ -3902,7 +3902,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     final ArrayList<MessagesController.DialogFilter> allFilters = getMessagesController().getDialogFilters();
                     final MessagesController.DialogFilter startupMenuFilter = !isMainFolderList() || allFilters.size() < 2 || tabView.getId() < 0 || tabView.getId() >= allFilters.size()
                             ? null : allFilters.get(tabView.getId());
-                    final boolean startupMenuSelected = startupMenuFilter != null && app.exteraless.chats.StartupFolder.getMode(currentAccount) == startupMenuFilter.id;
+                    final boolean startupMenuSelected = startupMenuFilter != null && app.tokogram.chats.StartupFolder.getMode(currentAccount) == startupMenuFilter.id;
 
                     filterOptions = ItemOptions.makeOptions(DialogsActivity.this, tabView)
                             .setScrimViewBackground(new Drawable() {
@@ -4003,7 +4003,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (actionBar == null) return;
                     final ArrayList<MessagesController.DialogFilter> startupFilters = getMessagesController().getDialogFilters();
                     if (startupFolderApplied && isMainFolderList() && tab.id >= 0 && tab.id < startupFilters.size()) {
-                        app.exteraless.chats.StartupFolder.rememberLast(currentAccount, startupFilters.get(tab.id).id);
+                        app.tokogram.chats.StartupFolder.rememberLast(currentAccount, startupFilters.get(tab.id).id);
                     }
                     if (AppearanceConfig.folderNameAsTitle()) {
                         CharSequence title = tab.isDefault ? actionBarTitleNax : EmojiHelper.removeEmojiSpans(tab.realTitle);
@@ -7115,8 +7115,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void toggleStartupFolder(MessagesController.DialogFilter filter) {
-        boolean selected = app.exteraless.chats.StartupFolder.getMode(currentAccount) == filter.id;
-        app.exteraless.chats.StartupFolder.setMode(currentAccount, selected ? app.exteraless.chats.StartupFolder.MODE_FIRST : filter.id);
+        boolean selected = app.tokogram.chats.StartupFolder.getMode(currentAccount) == filter.id;
+        app.tokogram.chats.StartupFolder.setMode(currentAccount, selected ? app.tokogram.chats.StartupFolder.MODE_FIRST : filter.id);
         CharSequence text = selected
                 ? getString(R.string.OEStartupFolderReset)
                 : AndroidUtilities.replaceTags(LocaleController.formatString(R.string.OEStartupFolderSet,
@@ -7161,7 +7161,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 int startupIndex = -1;
                 if (!startupFolderApplied) {
                     startupFolderApplied = true;
-                    startupIndex = isMainFolderList() ? app.exteraless.chats.StartupFolder.targetIndex(currentAccount, filters) : -1;
+                    startupIndex = isMainFolderList() ? app.tokogram.chats.StartupFolder.targetIndex(currentAccount, filters) : -1;
                 }
                 if (startupIndex >= 0 && filterTabsView.selectTabWithStableId(filters.get(startupIndex).isDefault() ? 0 : filters.get(startupIndex).localId)) {
                     id = startupIndex;
@@ -14313,9 +14313,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
 
-        // exteraless plugins: пункты плагинов (MAIN_MENU) в конце меню «⋮».
+        // tokogram plugins: пункты плагинов (MAIN_MENU) в конце меню «⋮».
         trimTrailingMenuGap(io);
-        app.exteraless.plugins.menus.MenuInjector.appendMainMenuItems(io, currentAccount, this);
+        app.tokogram.plugins.menus.MenuInjector.appendMainMenuItems(io, currentAccount, this);
         trimTrailingMenuGap(io);
 
         io.show();
@@ -14683,7 +14683,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (fragmentView.getGlobalVisibleRect(bounds)) {
                 final int y = ((int) ev.getRawY()) - bounds.top;
                 final int bottom = fragmentView.getMeasuredHeight() - navigationBarHeight;
-                if (y >= bottom - dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp()) && y <= bottom) {
+                if (y >= bottom - dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp()) && y <= bottom) {
                     return false;
                 }
             }
@@ -14833,7 +14833,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             boolean hasBottomBlur = false;
             if (hasMainTabs && MainTabsLayout.isBottomNavigationVisible()) {
-                app.exteraless.appearance.MainTabsUiHelper.setBlurBounds(iBlur3PositionMainTabs, fragmentView, navigationBarHeight);
+                app.tokogram.appearance.MainTabsUiHelper.setBlurBounds(iBlur3PositionMainTabs, fragmentView, navigationBarHeight);
                 iBlur3PositionMainTabs.inset(0, LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0 : -dp(48));
 
                 hasBottomBlur = true;
@@ -14865,7 +14865,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (commentView != null || !hasMainTabs || !MainTabsLayout.isBottomNavigationFloating()) {
             return 0;
         }
-        return dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp());
+        return dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp());
     }
 
     @Override
@@ -14883,7 +14883,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         // Как в Telegram для iOS: тап по вкладке «Чаты» сначала возвращает в первую папку,
         // и только потом крутит список наверх. switchToCurrentSelectedMode уже ставит
         // список нужной папки в начало, поэтому отдельный scrollToTop тут не нужен.
-        if (app.exteraless.appearance.MainTabsUiHelper.isIosNavigationBar()
+        if (app.tokogram.appearance.MainTabsUiHelper.isIosNavigationBar()
                 && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE
                 && !tabsAnimationInProgress && !filterTabsView.isAnimatingIndicator() && !startedTracking
                 && !filterTabsView.isFirstTabSelected()

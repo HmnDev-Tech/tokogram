@@ -52,7 +52,7 @@ public class UItem extends AdapterWithDiffUtils.Item implements Cloneable {
     public int parentSpanCount;
 
     /** Модель строки настроек плагина, если строку собрал плагин через SDK exteraGram. */
-    public app.exteraless.plugins.models.SettingItem settingItem;
+    public app.tokogram.plugins.models.SettingItem settingItem;
 
     public boolean include;
     public long dialogId;
@@ -814,12 +814,12 @@ public class UItem extends AdapterWithDiffUtils.Item implements Cloneable {
     }
 
     public UItem setSearchable(com.exteragram.messenger.preferences.BasePreferencesActivity fragment) {
-        app.exteraless.settings.utils.SettingsRegistry.getInstance().addSearchEntry(fragment, this);
+        app.tokogram.settings.utils.SettingsRegistry.getInstance().addSearchEntry(fragment, this);
         return this;
     }
 
     public UItem setLinkAlias(String alias, com.exteragram.messenger.preferences.BasePreferencesActivity fragment) {
-        app.exteraless.settings.utils.SettingsRegistry.getInstance().addLinkAliasForOption(alias, fragment, this);
+        app.tokogram.settings.utils.SettingsRegistry.getInstance().addLinkAliasForOption(alias, fragment, this);
         return this;
     }
 

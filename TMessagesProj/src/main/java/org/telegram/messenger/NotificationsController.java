@@ -8,7 +8,7 @@
 
 package org.telegram.messenger;
 
-import app.exteraless.notifications.NotificationsHelper;
+import app.tokogram.notifications.NotificationsHelper;
 
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
@@ -1214,7 +1214,7 @@ public class NotificationsController extends BaseController implements Notificat
         }
 
         if (isLast) {
-            app.exteraless.glyph.GlyphController.getInstance().onNewMessages(messageObjects, currentAccount);
+            app.tokogram.glyph.GlyphController.getInstance().onNewMessages(messageObjects, currentAccount);
         }
 
         ArrayList<MessageObject> popupArrayAdd = new ArrayList<>(0);
@@ -6161,7 +6161,7 @@ public class NotificationsController extends BaseController implements Notificat
 
     public static Person.Builder loadRoundAvatar(long dialogId, File avatar, Person.Builder personBuilder) {
         if (dialogId == UserObject.OAUTH) {
-            personBuilder.setIcon(IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.ic_launcher_dr));
+            personBuilder.setIcon(IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.tokogram_icon));
             return personBuilder;
         }
         if (avatar != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -6645,10 +6645,10 @@ public class NotificationsController extends BaseController implements Notificat
             case 0:
                 return R.drawable.notification;
             case 1:
-                return R.drawable.exteraless_notification;
+                return R.drawable.tokogram_notification;
         }
 
-        return R.drawable.exteraless_notification;
+        return R.drawable.tokogram_notification;
     }
 
     public void loadTopicsNotificationsExceptions(long dialogId, Consumer<HashSet<Integer>> consumer) {

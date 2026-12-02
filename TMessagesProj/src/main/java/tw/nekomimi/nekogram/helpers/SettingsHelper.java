@@ -21,20 +21,20 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import app.exteraless.ai.ui.AiSettingsActivity;
-import app.exteraless.icons.IconPacksActivity;
-import app.exteraless.pillstack.pills.weather.WeatherSettingsActivity;
-import app.exteraless.settings.OpenExteraCloudActivity;
-import app.exteraless.settings.OpenExteraGlyphActivity;
-import app.exteraless.pillstack.PillStackSettingsActivity;
-import app.exteraless.plugins.ui.PluginsActivity;
-import app.exteraless.settings.OpenExteraAppNavigationActivity;
-import app.exteraless.settings.OpenExteraAppearanceActivity;
-import app.exteraless.settings.OpenExteraAyuMomentsActivity;
-import app.exteraless.settings.OpenExteraChatsActivity;
-import app.exteraless.settings.OpenExteraGeneralActivity;
-import app.exteraless.settings.OpenExteraOtherActivity;
-import app.exteraless.settings.OpenExteraSettingsActivity;
+import app.tokogram.ai.ui.AiSettingsActivity;
+import app.tokogram.icons.IconPacksActivity;
+import app.tokogram.pillstack.pills.weather.WeatherSettingsActivity;
+import app.tokogram.settings.OpenExteraCloudActivity;
+import app.tokogram.settings.OpenExteraGlyphActivity;
+import app.tokogram.pillstack.PillStackSettingsActivity;
+import app.tokogram.plugins.ui.PluginsActivity;
+import app.tokogram.settings.OpenExteraAppNavigationActivity;
+import app.tokogram.settings.OpenExteraAppearanceActivity;
+import app.tokogram.settings.OpenExteraAyuMomentsActivity;
+import app.tokogram.settings.OpenExteraChatsActivity;
+import app.tokogram.settings.OpenExteraGeneralActivity;
+import app.tokogram.settings.OpenExteraOtherActivity;
+import app.tokogram.settings.OpenExteraSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoXSettingsActivity;
 import tw.nekomimi.nekogram.settings.NekoAboutActivity;
@@ -45,7 +45,7 @@ import tw.nekomimi.nekogram.settings.NekoTranslatorSettingsActivity;
 public class SettingsHelper {
 
     private static final String HOST_NAGRAM = "nasettings";
-    private static final String HOST_EXTERALESS = "exteraless";
+    private static final String HOST_TOKOGRAM = "tokogram";
 
     private static final Map<String, String> SEARCH_TITLE_ALIASES = new HashMap<>();
     private static final Map<String, String> TRANSLATOR_ROWS = new HashMap<>();
@@ -142,7 +142,7 @@ public class SettingsHelper {
         }
     }
 
-    private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
+    private static final Set<String> TOKOGRAM_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
             "ayumoments", "navigation", "menus", "media", "hiding"));
 
@@ -153,10 +153,10 @@ public class SettingsHelper {
         if (path.startsWith(HOST_NAGRAM + "/")) {
             return true;
         }
-        if (!path.startsWith(HOST_EXTERALESS + "/")) {
+        if (!path.startsWith(HOST_TOKOGRAM + "/")) {
             return false;
         }
-        return EXTERALESS_SCREENS.contains(path.substring(HOST_EXTERALESS.length() + 1));
+        return TOKOGRAM_SCREENS.contains(path.substring(HOST_TOKOGRAM.length() + 1));
     }
 
     public static String linkPathFor(String key) {
@@ -164,28 +164,28 @@ public class SettingsHelper {
             return null;
         }
         switch (key) {
-            case "exteraless":
-                return HOST_EXTERALESS + "/settings";
-            case "exteraless_general":
-                return HOST_EXTERALESS + "/general";
-            case "exteraless_appearance":
-                return HOST_EXTERALESS + "/appearance";
-            case "exteraless_chats":
-                return HOST_EXTERALESS + "/chats";
-            case "exteraless_menus":
-                return HOST_EXTERALESS + "/menus";
-            case "exteraless_media":
-                return HOST_EXTERALESS + "/media";
-            case "exteraless_hiding":
-                return HOST_EXTERALESS + "/hiding";
-            case "exteraless_other":
-                return HOST_EXTERALESS + "/other";
-            case "exteraless_ayumoments":
-                return HOST_EXTERALESS + "/ayumoments";
+            case "tokogram":
+                return HOST_TOKOGRAM + "/settings";
+            case "tokogram_general":
+                return HOST_TOKOGRAM + "/general";
+            case "tokogram_appearance":
+                return HOST_TOKOGRAM + "/appearance";
+            case "tokogram_chats":
+                return HOST_TOKOGRAM + "/chats";
+            case "tokogram_menus":
+                return HOST_TOKOGRAM + "/menus";
+            case "tokogram_media":
+                return HOST_TOKOGRAM + "/media";
+            case "tokogram_hiding":
+                return HOST_TOKOGRAM + "/hiding";
+            case "tokogram_other":
+                return HOST_TOKOGRAM + "/other";
+            case "tokogram_ayumoments":
+                return HOST_TOKOGRAM + "/ayumoments";
             case "pillstack":
-                return HOST_EXTERALESS + "/pillstack";
-            case "exteraless_navigation":
-                return HOST_EXTERALESS + "/navigation";
+                return HOST_TOKOGRAM + "/pillstack";
+            case "tokogram_navigation":
+                return HOST_TOKOGRAM + "/navigation";
             default:
                 return HOST_NAGRAM + "/" + key;
         }
@@ -201,12 +201,12 @@ public class SettingsHelper {
             unknown.run();
             return;
         }
-        final boolean exteraless = HOST_EXTERALESS.equals(segments.get(0));
-        if (!exteraless && !HOST_NAGRAM.equals(segments.get(0))) {
+        final boolean tokogram = HOST_TOKOGRAM.equals(segments.get(0));
+        if (!tokogram && !HOST_NAGRAM.equals(segments.get(0))) {
             unknown.run();
             return;
         }
-        if (exteraless && segments.size() < 2) {
+        if (tokogram && segments.size() < 2) {
             unknown.run();
             return;
         }
@@ -218,9 +218,9 @@ public class SettingsHelper {
         BaseNekoSettingsActivity neko_fragment = null;
         BaseNekoXSettingsActivity nekox_fragment = null;
         OpenExteraAppNavigationActivity navigation_fragment = null;
-        String screen = exteraless ? segments.get(1) : nagramScreen(segments.size() == 1 ? null : segments.get(1), row);
-        if (screen == null && segments.size() == 2 && segments.get(1).startsWith("exteraless_")) {
-            String base = segments.get(1).substring("exteraless_".length());
+        String screen = tokogram ? segments.get(1) : nagramScreen(segments.size() == 1 ? null : segments.get(1), row);
+        if (screen == null && segments.size() == 2 && segments.get(1).startsWith("tokogram_")) {
+            String base = segments.get(1).substring("tokogram_".length());
             if (row != null && MOVED_ROWS.containsKey(base + ":" + row)) {
                 screen = base;
             }
@@ -300,10 +300,10 @@ public class SettingsHelper {
                 case "t":
                     fragment = nekox_fragment = new NekoTranslatorSettingsActivity();
                     break;
-                case "exteraless":
+                case "tokogram":
                     fragment = neko_fragment = new OpenExteraSettingsActivity();
                     break;
-                case "exteraless_general":
+                case "tokogram_general":
                     if (TRANSLATOR_ROWS.containsKey(row)) {
                         fragment = nekox_fragment = new NekoTranslatorSettingsActivity();
                         row = TRANSLATOR_ROWS.get(row);
@@ -311,17 +311,17 @@ public class SettingsHelper {
                         fragment = neko_fragment = new OpenExteraGeneralActivity();
                     }
                     break;
-                case "exteraless_appearance":
+                case "tokogram_appearance":
                     fragment = neko_fragment = "useSystemEmoji".equals(row)
                             ? new NekoEmojiSettingsActivity() : new OpenExteraAppearanceActivity();
                     break;
-                case "exteraless_chats":
+                case "tokogram_chats":
                     fragment = neko_fragment = new OpenExteraChatsActivity();
                     break;
-                case "exteraless_other":
+                case "tokogram_other":
                     fragment = neko_fragment = new OpenExteraOtherActivity();
                     break;
-                case "exteraless_ayumoments":
+                case "tokogram_ayumoments":
                     fragment = neko_fragment = new OpenExteraAyuMomentsActivity();
                     break;
                 case "pillstack":
@@ -333,13 +333,13 @@ public class SettingsHelper {
                 case "iconpacks":
                     fragment = neko_fragment = new IconPacksActivity();
                     break;
-                case "exteraless_ai":
+                case "tokogram_ai":
                     fragment = neko_fragment = new AiSettingsActivity();
                     break;
-                case "exteraless_cloud":
+                case "tokogram_cloud":
                     fragment = neko_fragment = new OpenExteraCloudActivity();
                     break;
-                case "exteraless_glyph":
+                case "tokogram_glyph":
                     fragment = neko_fragment = new OpenExteraGlyphActivity();
                     break;
                 case "send_logs":
@@ -444,21 +444,21 @@ public class SettingsHelper {
         ArrayList<BaseNekoXSettingsActivity> fragments = new ArrayList<>();
         fragments.add(new NekoTranslatorSettingsActivity());
 
-        ArrayList<BaseNekoSettingsActivity> exteralessFragments = new ArrayList<>();
-        exteralessFragments.add(new OpenExteraSettingsActivity());
-        exteralessFragments.add(new OpenExteraGeneralActivity());
-        exteralessFragments.add(new OpenExteraAppearanceActivity());
-        exteralessFragments.add(new OpenExteraChatsActivity());
-        exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MENUS));
-        exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MEDIA));
-        exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
-        exteralessFragments.add(new OpenExteraOtherActivity());
-        exteralessFragments.add(new OpenExteraAyuMomentsActivity());
-        exteralessFragments.add(new PillStackSettingsActivity());
-        exteralessFragments.add(new AiSettingsActivity());
+        ArrayList<BaseNekoSettingsActivity> tokogramFragments = new ArrayList<>();
+        tokogramFragments.add(new OpenExteraSettingsActivity());
+        tokogramFragments.add(new OpenExteraGeneralActivity());
+        tokogramFragments.add(new OpenExteraAppearanceActivity());
+        tokogramFragments.add(new OpenExteraChatsActivity());
+        tokogramFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MENUS));
+        tokogramFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MEDIA));
+        tokogramFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
+        tokogramFragments.add(new OpenExteraOtherActivity());
+        tokogramFragments.add(new OpenExteraAyuMomentsActivity());
+        tokogramFragments.add(new PillStackSettingsActivity());
+        tokogramFragments.add(new AiSettingsActivity());
 
         String e_title = getString(R.string.OpenExtera);
-        for (BaseNekoSettingsActivity fragment : exteralessFragments) {
+        for (BaseNekoSettingsActivity fragment : tokogramFragments) {
             try {
                 fragment.buildRowsForSearch();
             } catch (Exception e) {

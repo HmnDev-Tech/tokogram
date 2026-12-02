@@ -1,4 +1,4 @@
-"""HTML/Markdown -> Telegram message entities parser — exteraless plugin SDK.
+"""HTML/Markdown -> Telegram message entities parser — tokogram plugin SDK.
 
 Port of the exteraGram ``extera_utils.text_formatting`` module. The parsing
 core is pure Python and host-testable: it produces RawEntity objects. Only the

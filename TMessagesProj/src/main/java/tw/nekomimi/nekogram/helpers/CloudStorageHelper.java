@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
@@ -14,10 +15,14 @@ import java.util.HashMap;
 public class CloudStorageHelper extends AccountInstance {
 
     private static final CloudStorageHelper[] Instance = new CloudStorageHelper[UserConfig.MAX_ACCOUNT_COUNT];
-    private static final long WEBVIEW_BOT_ID = 8856509355L;
-    private static final String WEBVIEW_BOT = "exteralesscloudbot";
+    private static final long WEBVIEW_BOT_ID = BuildConfig.TOKOGRAM_CLOUD_BOT_ID;
+    private static final String WEBVIEW_BOT = BuildConfig.TOKOGRAM_CLOUD_BOT;
 
     private final Gson gson = new Gson();
+
+    public static boolean isConfigured() {
+        return WEBVIEW_BOT_ID > 0 && !WEBVIEW_BOT.isEmpty();
+    }
 
     public CloudStorageHelper(int num) {
         super(num);
@@ -41,6 +46,12 @@ public class CloudStorageHelper extends AccountInstance {
     }
 
     private void invokeWebViewCustomMethod(String method, String data, boolean searchUser, Utilities.Callback2<String, String> callback) {
+        if (!isConfigured()) {
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(null, "CLOUD_STORAGE_NOT_CONFIGURED"));
+            }
+            return;
+        }
         TLRPC.User user = getMessagesController().getUser(WEBVIEW_BOT_ID);
         if (user == null) {
             if (searchUser) {

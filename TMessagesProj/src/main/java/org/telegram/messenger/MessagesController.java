@@ -12313,7 +12313,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (res instanceof TLRPC.TL_messages_messagesNotModified) {
                             return;
                         }
-                        if (app.exteraless.chats.ScheduledGuard.stale(currentAccount, dialogId, res)) {
+                        if (app.tokogram.chats.ScheduledGuard.stale(currentAccount, dialogId, res)) {
                             AndroidUtilities.runOnUIThread(() -> lastScheduledServerQueryTime.remove(dialogId));
                             return;
                         }
@@ -16385,7 +16385,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }, ConnectionsManager.RequestFlagInvokeAfter);
     }
 
-    private final app.exteraless.privacy.BotStartDeduplicator botPrivacyStarts = new app.exteraless.privacy.BotStartDeduplicator();
+    private final app.tokogram.privacy.BotStartDeduplicator botPrivacyStarts = new app.tokogram.privacy.BotStartDeduplicator();
 
     public void sendBotStart(final TLRPC.User user, String botHash) {
         sendBotStart(user, botHash, false);
@@ -16393,12 +16393,12 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void sendBotStart(final TLRPC.User user, String botHash, boolean fromInlineSwitch) {
         // Inline switch-to-PM must return to the originating account's inline query.
-        if (!fromInlineSwitch && user != null && app.exteraless.privacy.BotAccountRouter.guardSend(currentAccount, user.id, () -> sendBotStart(user, botHash))) return;
+        if (!fromInlineSwitch && user != null && app.tokogram.privacy.BotAccountRouter.guardSend(currentAccount, user.id, () -> sendBotStart(user, botHash))) return;
         if (user == null) {
             return;
         }
         final long botPrivacyIdentity = getUserConfig().getClientUserId();
-        final boolean botPrivacyDedupe = !fromInlineSwitch && app.exteraless.privacy.BotAccountRouter.enabled();
+        final boolean botPrivacyDedupe = !fromInlineSwitch && app.tokogram.privacy.BotAccountRouter.enabled();
         if (botPrivacyDedupe && !botPrivacyStarts.begin(botPrivacyIdentity, user.id, botHash)) return;
         TLRPC.TL_messages_startBot req = new TLRPC.TL_messages_startBot();
         req.bot = getInputUser(user);
@@ -18770,11 +18770,11 @@ public class MessagesController extends BaseController implements NotificationCe
 
     // must be run from Utilities.stageQueue
     public void processUpdates(final TLRPC.Updates originalUpdates, boolean fromQueue) {
-        // exteraless plugins: on_updates_hook (CANCEL = контейнер не обрабатывается)
-        app.exteraless.plugins.HookResult hookResult = app.exteraless.plugins.PluginsController.getInstance().hasAnyUpdatesContainerHooks()
-                ? app.exteraless.plugins.PluginsController.getInstance()
-                        .executeOnUpdatesHook(currentAccount, app.exteraless.plugins.PluginsController.hookName(originalUpdates), originalUpdates)
-                : app.exteraless.plugins.HookResult.DEFAULT;
+        // tokogram plugins: on_updates_hook (CANCEL = контейнер не обрабатывается)
+        app.tokogram.plugins.HookResult hookResult = app.tokogram.plugins.PluginsController.getInstance().hasAnyUpdatesContainerHooks()
+                ? app.tokogram.plugins.PluginsController.getInstance()
+                        .executeOnUpdatesHook(currentAccount, app.tokogram.plugins.PluginsController.hookName(originalUpdates), originalUpdates)
+                : app.tokogram.plugins.HookResult.DEFAULT;
         if (hookResult.isCancel()) {
             return;
         }
@@ -19351,16 +19351,16 @@ public class MessagesController extends BaseController implements NotificationCe
             }
             return true;
         }
-        // exteraless plugins: on_update_hook (CANCEL = апдейт выкидывается из обработки).
+        // tokogram plugins: on_update_hook (CANCEL = апдейт выкидывается из обработки).
         // Список принадлежит вызывающему (res.other_updates, updates.updates) и в
         // некоторых ветках обрабатывается повторно, поэтому фильтруем в копию,
         // а не мутируем чужое.
-        if (app.exteraless.plugins.PluginsController.getInstance().hasAnyUpdateHooks()) {
+        if (app.tokogram.plugins.PluginsController.getInstance().hasAnyUpdateHooks()) {
             ArrayList<TLRPC.Update> allowed = null;
             int updateIndex = 0;
             for (TLRPC.Update u : updates) {
-                app.exteraless.plugins.HookResult updateResult = app.exteraless.plugins.PluginsController.getInstance()
-                        .executeOnUpdateHook(currentAccount, app.exteraless.plugins.PluginsController.hookName(u), u);
+                app.tokogram.plugins.HookResult updateResult = app.tokogram.plugins.PluginsController.getInstance()
+                        .executeOnUpdateHook(currentAccount, app.tokogram.plugins.PluginsController.hookName(u), u);
                 TLRPC.Update replacement = updateResult.replacement(TLRPC.Update.class);
                 if (allowed == null && (updateResult.isCancel() || (replacement != null && replacement != u))) {
                     allowed = new ArrayList<>(updates.size());

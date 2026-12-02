@@ -14,7 +14,7 @@ import android.util.Base64;
 
 import androidx.annotation.Keep;
 
-import app.exteraless.feed.FeedRequestNormalizer;
+import app.tokogram.feed.FeedRequestNormalizer;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
@@ -462,11 +462,11 @@ public class ConnectionsManager extends BaseController {
         final var onComplete = interceptResult.effectiveOnComplete();
         // --- Ghost Mode ---
 
-        // --- exteraless plugins: pre_request_hook (CANCEL = запрос не уходит) ---
+        // --- tokogram plugins: pre_request_hook (CANCEL = запрос не уходит) ---
         TLObject pluginRequest = object;
-        if (app.exteraless.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
-            app.exteraless.plugins.HookResult preHook = app.exteraless.plugins.PluginsController.getInstance()
-                    .executePreRequestHook(currentAccount, app.exteraless.plugins.PluginsController.hookName(object), object);
+        if (app.tokogram.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
+            app.tokogram.plugins.HookResult preHook = app.tokogram.plugins.PluginsController.getInstance()
+                    .executePreRequestHook(currentAccount, app.tokogram.plugins.PluginsController.hookName(object), object);
             if (preHook.isCancel()) {
                 FileLog.d("Plugins: request " + object.getClass().getSimpleName() + " cancelled by plugin");
                 return;
@@ -476,7 +476,7 @@ public class ConnectionsManager extends BaseController {
                 pluginRequest = replacement;
             }
         }
-        // --- exteraless plugins ---
+        // --- tokogram plugins ---
 
         try {
             final TLObject normalizedObject = FeedRequestNormalizer.normalize(currentAccount, pluginRequest);
@@ -546,10 +546,10 @@ public class ConnectionsManager extends BaseController {
                     Utilities.stageQueue.postRunnable(() -> {
                         TLObject pluginResponse = finalResponse;
                         TLRPC.TL_error pluginError = finalError;
-                        // exteraless plugins: post_request_hook
-                        if (app.exteraless.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
-                            app.exteraless.plugins.HookResult postHook = app.exteraless.plugins.PluginsController.getInstance()
-                                    .executePostRequestHook(currentAccount, app.exteraless.plugins.PluginsController.hookName(normalizedObject), finalResponse, finalError);
+                        // tokogram plugins: post_request_hook
+                        if (app.tokogram.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
+                            app.tokogram.plugins.HookResult postHook = app.tokogram.plugins.PluginsController.getInstance()
+                                    .executePostRequestHook(currentAccount, app.tokogram.plugins.PluginsController.hookName(normalizedObject), finalResponse, finalError);
                             if (postHook.isCancel()) {
                                 if (onComplete == null && onCompleteTimestamp == null
                                         && finalResponse instanceof TLRPC.Updates) {

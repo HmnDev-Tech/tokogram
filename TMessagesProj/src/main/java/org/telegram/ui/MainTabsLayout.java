@@ -32,7 +32,7 @@ import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.glass.GlassTabView;
 
-import app.exteraless.appearance.MainTabsUiHelper;
+import app.tokogram.appearance.MainTabsUiHelper;
 
 import java.util.HashSet;
 import java.util.Set;

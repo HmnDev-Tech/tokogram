@@ -1,1 +1,1 @@
-"""exteraless plugin SDK: settings UI declarations package."""
+"""tokogram plugin SDK: settings UI declarations package."""

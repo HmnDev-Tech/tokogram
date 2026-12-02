@@ -379,6 +379,7 @@ public class AndroidUtil {
 
     public static boolean shouldEnableCrashlytics() {
         return !BuildConfig.DEBUG
-                && app.exteraless.general.GeneralConfig.crashReports();
+                && !com.google.firebase.FirebaseApp.getApps(org.telegram.messenger.ApplicationLoader.applicationContext).isEmpty()
+                && app.tokogram.general.GeneralConfig.crashReports();
     }
 }

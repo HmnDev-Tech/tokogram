@@ -51,9 +51,9 @@ import java.util.HashSet;
 
 @SuppressLint("ViewConstructor")
 public class FragmentSearchField extends FrameLayout implements FactorAnimator.Target, Theme.Colorable {
-    private app.exteraless.pillstack.PillStackController pillStackController;
+    private app.tokogram.pillstack.PillStackController pillStackController;
 
-    public void setPillStackController(app.exteraless.pillstack.PillStackController controller) {
+    public void setPillStackController(app.tokogram.pillstack.PillStackController controller) {
         pillStackController = controller;
     }
 

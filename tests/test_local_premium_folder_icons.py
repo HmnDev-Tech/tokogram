@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'TMessagesProj/src/main/java/app/exteraless/appearance/LocalPremiumFolderIcons.java'
+SOURCE = ROOT / 'TMessagesProj/src/main/java/app/tokogram/appearance/LocalPremiumFolderIcons.java'
 
 STUBS = {
     'android.content.SharedPreferences': """
@@ -48,7 +48,7 @@ STUBS = {
     'org.telegram.messenger.AndroidUtilities': """
         public static void runOnUIThread(Runnable task) { task.run(); }
     """,
-    'app.exteraless.appearance.AppearanceConfig': """
+    'app.tokogram.appearance.AppearanceConfig': """
         public static boolean enabled;
         public static boolean localPremiumFolderIcons() { return enabled; }
     """,

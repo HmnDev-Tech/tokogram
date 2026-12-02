@@ -707,8 +707,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 			hasMainTabs = arguments.getBoolean("hasMainTabs", false);
 		}
 
-		additionNavigationBarHeight = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
-		additionFloatingButtonOffset = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
+		additionNavigationBarHeight = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
+		additionFloatingButtonOffset = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
 
 		return true;
 	}
@@ -730,8 +730,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 	@Override
 	public View createView(Context context) {
-		additionNavigationBarHeight = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
-		additionFloatingButtonOffset = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
+		additionNavigationBarHeight = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
+		additionFloatingButtonOffset = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
 
 		setHasOwnBackground(true);
 		if (!hasMainTabs) {

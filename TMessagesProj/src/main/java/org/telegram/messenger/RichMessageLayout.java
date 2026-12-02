@@ -8292,7 +8292,7 @@ public class RichMessageLayout {
                 final File file = path();
                 if (activity != null && file != null) {
                     final String fileName = FileLoader.getDocumentFileName(document);
-                    if (!app.exteraless.plugins.PluginInstallHelper.handleFileTap(activity, fileName, file)) {
+                    if (!app.tokogram.plugins.PluginInstallHelper.handleFileTap(activity, fileName, file)) {
                         AndroidUtilities.openForView(file, fileName, document.mime_type, activity, root.resourcesProvider, false);
                     }
                 }

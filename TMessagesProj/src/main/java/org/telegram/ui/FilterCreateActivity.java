@@ -113,7 +113,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Collections;
 
-import app.exteraless.appearance.LocalPremiumFolderIcons;
+import app.tokogram.appearance.LocalPremiumFolderIcons;
 import tw.nekomimi.nekogram.folder.FolderIconHelper;
 import tw.nekomimi.nekogram.folder.IconSelectorAlert;
 

@@ -2287,7 +2287,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messages == null || messages.isEmpty()) {
             return 0;
         }
-        if (app.exteraless.privacy.BotAccountRouter.guardSend(currentAccount, peer,
+        if (app.tokogram.privacy.BotAccountRouter.guardSend(currentAccount, peer,
                 () -> sendMessage(messages, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod,
                         replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams, ghostScheduled))) return 0;
         int sendResult = 0;
@@ -3120,7 +3120,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
         TLRPC.Message newMsg = messageObject.messageOwner;
         messageObject.cancelEditing = false;
-        app.exteraless.chats.LinkedCustomEmoji.replaceForSend(currentAccount, messageObject.getDialogId(), messageObject.editingMessageEntities);
+        app.tokogram.chats.LinkedCustomEmoji.replaceForSend(currentAccount, messageObject.getDialogId(), messageObject.editingMessageEntities);
 
         int pollAddingIndex = -1;
 
@@ -3648,7 +3648,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (fragment == null || fragment.getParentActivity() == null) {
             return 0;
         }
-        app.exteraless.chats.LinkedCustomEmoji.replaceForSend(currentAccount, messageObject.getDialogId(), entities);
+        app.tokogram.chats.LinkedCustomEmoji.replaceForSend(currentAccount, messageObject.getDialogId(), entities);
 
         final TLRPC.TL_messages_editMessage req;
         if (messageObject.isEphemeral()) {
@@ -3714,7 +3714,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
 
         req.peer = getMessagesController().getInputPeer(messageObject.getDialogId());
-        app.exteraless.chats.LinkedCustomEmoji.replaceForSend(currentAccount, messageObject.getDialogId(), rich);
+        app.tokogram.chats.LinkedCustomEmoji.replaceForSend(currentAccount, messageObject.getDialogId(), rich);
         req.rich_message = richMessageToInputRichMessage(rich, users);
         req.flags |= TLObject.FLAG_23;
         if (messageObject.scheduled) {
@@ -4531,10 +4531,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendMessage(SendMessageParams originalParams) {
-        app.exteraless.plugins.HookResult hookResult = app.exteraless.plugins.HookResult.DEFAULT;
-        // exteraless plugins: исходящее сообщение через on_send_message_hook (CANCEL = не отправлять)
-        if (app.exteraless.plugins.PluginsController.getInstance().hasSendMessageHooks()) {
-            hookResult = app.exteraless.plugins.PluginsController.getInstance()
+        app.tokogram.plugins.HookResult hookResult = app.tokogram.plugins.HookResult.DEFAULT;
+        // tokogram plugins: исходящее сообщение через on_send_message_hook (CANCEL = не отправлять)
+        if (app.tokogram.plugins.PluginsController.getInstance().hasSendMessageHooks()) {
+            hookResult = app.tokogram.plugins.PluginsController.getInstance()
                     .executeOnSendMessageHook(currentAccount, originalParams);
             if (hookResult.isCancel()) {
                 return;
@@ -4542,9 +4542,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
         SendMessageParams replacement = hookResult.replacement(SendMessageParams.class);
         final SendMessageParams sendMessageParams = replacement != null ? replacement : originalParams;
-        if (app.exteraless.privacy.BotAccountRouter.guardSend(currentAccount, sendMessageParams.peer, () -> sendMessage(sendMessageParams))) return;
-        app.exteraless.chats.DeletedReplyQuote.rewrite(currentAccount, sendMessageParams);
-        app.exteraless.chats.LinkedCustomEmoji.replaceForSend(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
+        if (app.tokogram.privacy.BotAccountRouter.guardSend(currentAccount, sendMessageParams.peer, () -> sendMessage(sendMessageParams))) return;
+        app.tokogram.chats.DeletedReplyQuote.rewrite(currentAccount, sendMessageParams);
+        app.tokogram.chats.LinkedCustomEmoji.replaceForSend(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
         String message = sendMessageParams.message;
@@ -4618,7 +4618,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (richMessage != null && DialogObject.isEncryptedDialog(peer)) {
             return;
         }
-        app.exteraless.chats.LinkedCustomEmoji.replaceForSend(currentAccount, peer, richMessage);
+        app.tokogram.chats.LinkedCustomEmoji.replaceForSend(currentAccount, peer, richMessage);
         if (message == null && caption == null && richMessage == null) {
             caption = "";
         }
@@ -7898,7 +7898,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
 
         int reqId = getConnectionsManager().sendRequest(request, (response, error) -> {
-            if (scheduled) app.exteraless.chats.ScheduledGuard.sent(currentAccount, response);
+            if (scheduled) app.tokogram.chats.ScheduledGuard.sent(currentAccount, response);
             if (error != null && FileRefController.isFileRefError(error.text)) {
                 final int fileRefIndex = FileRefController.getFileRefErrorIndex(error.text);
                 if (parentObjects != null) {
@@ -8293,7 +8293,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
 
         newMsgObj.reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
-            if (scheduled) app.exteraless.chats.ScheduledGuard.sent(currentAccount, response);
+            if (scheduled) app.tokogram.chats.ScheduledGuard.sent(currentAccount, response);
             if (error != null && (req instanceof TLRPC.TL_messages_sendMedia || req instanceof TL_ephemeral.TL_sendMessage || req instanceof TLRPC.TL_messages_editMessage || req instanceof TLRPC.TL_messages_addPollAnswer) && FileRefController.isFileRefError(error.text)) {
                 if (FileRefController.isFileRefErrorCover(error.text)) {
                     if (removeCoverFromRequest(req)) {

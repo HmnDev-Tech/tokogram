@@ -1683,7 +1683,7 @@ final class RoundVideoCameraController {
                         + ", active=" + activeControls);
             }
         }
-        if (app.exteraless.chats.ChatsConfig.cameraStabilization.Bool()) {
+        if (app.tokogram.chats.ChatsConfig.cameraStabilization.Bool()) {
             applyStabilization(builder, selection.characteristics);
         }
         if (activeControls) {

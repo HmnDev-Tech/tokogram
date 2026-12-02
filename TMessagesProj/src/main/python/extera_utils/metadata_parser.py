@@ -1,4 +1,4 @@
-"""Static plugin metadata reader (AST-based, no module execution) — exteraless plugin SDK.
+"""Static plugin metadata reader (AST-based, no module execution) — tokogram plugin SDK.
 
 Pure Python: importable and testable on a host interpreter without Chaquopy.
 """
@@ -27,7 +27,7 @@ _METADATA_KEYS = (
 )
 
 # Permission keys a plugin may declare in ``__permissions__``.
-# Mirrors app.exteraless.plugins.PluginPermissions;
+# Mirrors app.tokogram.plugins.PluginPermissions;
 # the Python import hook in plugin_loader imports this tuple, so the two lists
 # cannot drift apart.
 PERMISSION_UI = "ui"

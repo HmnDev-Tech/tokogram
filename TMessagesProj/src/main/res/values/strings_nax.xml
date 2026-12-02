@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="NagramX" translatable="false">exteraless</string>
+    <string name="NagramX" translatable="false">Tokogram</string>
     <string name="XChannel">Nagram X Channel</string>
     <string name="EnableSaveDeletedMessages">Save Deleted Messages</string>
     <string name="DeletedMessage">deleted</string>
@@ -212,7 +212,7 @@
     <string name="OpenAiApiBaseUrlHint">API URL ([…]/chat/completions)</string>
     <string name="OpenAiCredentialsNotSet">API credentials are not configured.</string>
     <string name="ApiNotSupportedOnAndroidVersion">This API provider is not supported on your Android version (requires Android 8.0+).</string>
-    <string name="AppIconTelegramOriginal">Original</string>
+    <string name="AppIconTelegramOriginal">Sky</string>
     <string name="BurnTtlMessage">Burn</string>
     <string name="StreamMkvNax">Show MKV as Video</string>
     <string name="StreamAllVideoNax">Stream All Videos</string>

@@ -1,9 +1,9 @@
 {
   "known": [
-    "app.exteraless.plugins.ui.components.templates.UniversalFragment$UniversalFragmentDelegate::plugin",
-    "app.exteraless.plugins.ui.components.templates.UniversalFragment$UniversalFragmentDelegate::populate",
-    "app.exteraless.plugins.ui.components.templates.UniversalFragment$UniversalFragmentDelegate::setTabIndex",
-    "app.exteraless.plugins.ui.components.templates.UniversalView$UniversalViewDelegate::setTarget",
+    "app.tokogram.plugins.ui.components.templates.UniversalFragment$UniversalFragmentDelegate::plugin",
+    "app.tokogram.plugins.ui.components.templates.UniversalFragment$UniversalFragmentDelegate::populate",
+    "app.tokogram.plugins.ui.components.templates.UniversalFragment$UniversalFragmentDelegate::setTabIndex",
+    "app.tokogram.plugins.ui.components.templates.UniversalView$UniversalViewDelegate::setTarget",
     "org.telegram.messenger.NotificationCenter$NotificationCenterDelegate::cleanup",
     "org.telegram.messenger.NotificationCenter$NotificationCenterDelegate::disable",
     "org.telegram.messenger.Utilities$Callback::activity",

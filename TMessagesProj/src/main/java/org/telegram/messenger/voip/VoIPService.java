@@ -4289,7 +4289,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
 		stopForeground(true);
 		stopRinging();
-		app.exteraless.glyph.GlyphController.getInstance().onIncomingCallStopped();
+		app.tokogram.glyph.GlyphController.getInstance().onIncomingCallStopped();
 		if (currentAccount >= 0) {
 			if (ApplicationLoader.mainInterfacePaused || !ApplicationLoader.isScreenOn) {
 				MessagesController.getInstance(currentAccount).ignoreSetOnline = false;
@@ -4961,9 +4961,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
 		currentState = state;
 		if (state == STATE_WAITING_INCOMING && !isOutgoing) {
-			app.exteraless.glyph.GlyphController.getInstance().onIncomingCallStarted();
+			app.tokogram.glyph.GlyphController.getInstance().onIncomingCallStarted();
 		} else if (state == STATE_ESTABLISHED || state == STATE_ENDED || state == STATE_FAILED || state == STATE_HANGING_UP) {
-			app.exteraless.glyph.GlyphController.getInstance().onIncomingCallStopped();
+			app.tokogram.glyph.GlyphController.getInstance().onIncomingCallStopped();
 		}
 		if (currentState == STATE_ESTABLISHED) {
 			destroyConverting();
@@ -5858,7 +5858,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		PhoneAccountHandle handle = new PhoneAccountHandle(new ComponentName(this, TelegramConnectionService.class), "" + self.id);
 		PhoneAccount account = new PhoneAccount.Builder(handle, ContactsController.formatName(self.first_name, self.last_name))
 				.setCapabilities(PhoneAccount.CAPABILITY_SELF_MANAGED)
-				.setIcon(Icon.createWithResource(this, R.drawable.ic_launcher_dr))
+				.setIcon(Icon.createWithResource(this, R.drawable.tokogram_icon))
 				.setHighlightColor(0xff2ca5e0)
 				.addSupportedUriScheme("sip")
 				.build();

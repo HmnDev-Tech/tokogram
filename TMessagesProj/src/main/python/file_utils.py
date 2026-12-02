@@ -1,4 +1,4 @@
-"""File system helpers for plugins — part of the exteraless plugin SDK.
+"""File system helpers for plugins — part of the tokogram plugin SDK.
 
 Directory resolution uses the Android Context (filesDir/cacheDir) and
 FileLoader media directories. Media directories fall back to subdirectories
@@ -40,7 +40,7 @@ def _context():
 
 def get_plugins_dir() -> str:
     """Absolute path of the plugin directory (filesDir/plugins)."""
-    from app.exteraless.plugins import PythonBridge
+    from app.tokogram.plugins import PythonBridge
     return str(PythonBridge.getPluginsDir())
 
 
@@ -397,7 +397,7 @@ def read_file_bytes(file_path: Optional[str] = None, *, path: Optional[str] = No
 # FilesController (per-extension file-open interception, PLUGINS-API.md §8)
 
 def _plugin_services():
-    from app.exteraless.plugins import PluginServices
+    from app.tokogram.plugins import PluginServices
     return PluginServices
 
 

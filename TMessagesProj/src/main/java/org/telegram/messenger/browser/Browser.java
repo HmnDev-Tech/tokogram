@@ -362,23 +362,23 @@ public class Browser {
         openUrl(context, uri, _allowCustom, tryTelegraph, forceNotInternalForApps, inCaseLoading, browser, allowIntent, allowInAppBrowser, forceRequest, false);
     }
 
-    // exteraless plugins: обёртка с before/after-хендлерами плагинов (from_intent=false).
+    // tokogram plugins: обёртка с before/after-хендлерами плагинов (from_intent=false).
     // Все публичные openUrl(...) сходятся сюда; внутренние tg://-ссылки дополнительно
     // пройдут через диспетч LaunchActivity.handleIntent (там from_intent=true).
     public static void openUrl(final Context context, Uri uri, boolean _allowCustom, boolean tryTelegraph, boolean forceNotInternalForApps, Progress inCaseLoading, String browser, boolean allowIntent, boolean allowInAppBrowser, boolean forceRequest, boolean keepWebAuthTokens) {
-        uri = app.exteraless.links.LinkCleaner.clean(uri);
-        if (uri != null && app.exteraless.plugins.PluginsController.getInstance().isEngineEnabled()
-                && app.exteraless.plugins.intents.IntentsDispatcher.hasHandlers()) {
-            java.util.Map<String, Object> pluginContext = app.exteraless.plugins.intents.IntentsDispatcher.buildUriContext(uri, UserConfig.selectedAccount, false);
-            if (app.exteraless.plugins.intents.IntentsDispatcher.dispatchBefore(pluginContext)) {
+        uri = app.tokogram.links.LinkCleaner.clean(uri);
+        if (uri != null && app.tokogram.plugins.PluginsController.getInstance().isEngineEnabled()
+                && app.tokogram.plugins.intents.IntentsDispatcher.hasHandlers()) {
+            java.util.Map<String, Object> pluginContext = app.tokogram.plugins.intents.IntentsDispatcher.buildUriContext(uri, UserConfig.selectedAccount, false);
+            if (app.tokogram.plugins.intents.IntentsDispatcher.dispatchBefore(pluginContext)) {
                 return;
             }
-            app.exteraless.plugins.intents.IntentsDispatcher.beginUriDispatch();
+            app.tokogram.plugins.intents.IntentsDispatcher.beginUriDispatch();
             try {
                 openUrlInternal(context, uri, _allowCustom, tryTelegraph, forceNotInternalForApps, inCaseLoading, browser, allowIntent, allowInAppBrowser, forceRequest, keepWebAuthTokens);
             } finally {
-                app.exteraless.plugins.intents.IntentsDispatcher.endUriDispatch();
-                app.exteraless.plugins.intents.IntentsDispatcher.dispatchAfter(pluginContext);
+                app.tokogram.plugins.intents.IntentsDispatcher.endUriDispatch();
+                app.tokogram.plugins.intents.IntentsDispatcher.dispatchAfter(pluginContext);
             }
             return;
         }
@@ -569,7 +569,7 @@ public class Browser {
         intent.putExtra(android.provider.Browser.EXTRA_APPLICATION_ID, context.getPackageName());
         intent.putExtra(LaunchActivity.EXTRA_FORCE_NOT_INTERNAL_APPS, forceNotInternalForApps);
         intent.putExtra(LaunchActivity.EXTRA_FORCE_REQUEST, forceRequest);
-        app.exteraless.plugins.intents.IntentsDispatcher.markIfUriDispatching(intent);
+        app.tokogram.plugins.intents.IntentsDispatcher.markIfUriDispatching(intent);
         activity.onNewIntent(intent, progress);
         return true;
     }

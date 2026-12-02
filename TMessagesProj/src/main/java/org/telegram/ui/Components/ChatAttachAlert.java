@@ -182,7 +182,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import app.exteraless.chats.ChatsConfig;
+import app.tokogram.chats.ChatsConfig;
 import kotlin.Unit;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.helpers.ChatsHelper;
@@ -6114,7 +6114,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         if (cameraFloatingButton == null) {
             return;
         }
-        final boolean show = app.exteraless.chats.ChatsConfig.hideCameraTile.Bool()
+        final boolean show = app.tokogram.chats.ChatsConfig.hideCameraTile.Bool()
                 && (nextAttachLayout != null ? nextAttachLayout == photoLayout : currentAttachLayout == photoLayout)
                 && photoLayout != null
                 && hasGoodCameraForFloatingButton()
@@ -6792,7 +6792,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
-        final boolean show = show_ && (baseFragment instanceof ChatActivity && !((ChatActivity) baseFragment).isSecretChat()) && !app.exteraless.appearance.AiFeaturesHelper.isAiEditorHidden();
+        final boolean show = show_ && (baseFragment instanceof ChatActivity && !((ChatActivity) baseFragment).isSecretChat()) && !app.tokogram.appearance.AiFeaturesHelper.isAiEditorHidden();
 
         if (shownAiButton == show) return;
         if (show) {

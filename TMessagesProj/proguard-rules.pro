@@ -225,14 +225,14 @@
 # --- Движок плагинов -------------------------------------------------------
 # Всё ниже достижимо только из Python через рефлексию Chaquopy, для статического
 # анализатора это мёртвый код. minifyEnabled в релизе вырезал бы его целиком.
--keep class app.exteraless.plugins.** { *; }
--keep class app.exteraless.settings.utils.** { *; }
--keep class app.exteraless.utils.text.** { *; }
--keep class app.exteraless.pillstack.** { *; }
--keep class app.exteraless.player.Md3Player { *; }
--keep class app.exteraless.player.PlayerSheet { *; }
--keep class app.exteraless.appearance.AltSeekbar { *; }
--keep interface app.exteraless.appearance.AltSeekbar$OnDrag { *; }
+-keep class app.tokogram.plugins.** { *; }
+-keep class app.tokogram.settings.utils.** { *; }
+-keep class app.tokogram.utils.text.** { *; }
+-keep class app.tokogram.pillstack.** { *; }
+-keep class app.tokogram.player.Md3Player { *; }
+-keep class app.tokogram.player.PlayerSheet { *; }
+-keep class app.tokogram.appearance.AltSeekbar { *; }
+-keep interface app.tokogram.appearance.AltSeekbar$OnDrag { *; }
 -keep class com.exteragram.messenger.** { *; }
 -keep class de.robv.android.xposed.** { *; }
 -keep class kotlin.** { *; }

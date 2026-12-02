@@ -1163,8 +1163,8 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                         }
                         return;
                     }
-                    // exteraless plugins: установить плагин, а не открывать его в просмотрщике.
-                    if (app.exteraless.plugins.PluginInstallHelper.handleMessageTap(parentActivity, message)) {
+                    // tokogram plugins: установить плагин, а не открывать его в просмотрщике.
+                    if (app.tokogram.plugins.PluginInstallHelper.handleMessageTap(parentActivity, message)) {
                         return;
                     }
                     AndroidUtilities.openDocument(message, parentActivity, parentFragment);

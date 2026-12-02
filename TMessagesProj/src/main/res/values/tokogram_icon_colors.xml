@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tokogram_icon_bg_tokogram">#143B37</color>
+    <color name="tokogram_icon_bg_blueprint">#172C65</color>
+    <color name="tokogram_icon_bg_red">#631B28</color>
+    <color name="tokogram_icon_bg_nya">#71365A</color>
+    <color name="tokogram_icon_bg_ayu">#432675</color>
+    <color name="tokogram_icon_bg_quack">#574114</color>
+    <color name="tokogram_icon_bg_go">#143D57</color>
+    <color name="tokogram_icon_bg_hand">#64301E</color>
+    <color name="tokogram_icon_bg_mono">#3A3E41</color>
+    <color name="tokogram_icon_bg_nothing">#17191B</color>
+    <color name="tokogram_icon_bg_plus">#2B4D28</color>
+    <color name="tokogram_icon_bg_telegram">#10537D</color>
+    <color name="tokogram_icon_bg_vintage">#4E3A30</color>
+    <color name="tokogram_icon_bg_aqua">#025A63</color>
+    <color name="tokogram_icon_bg_premium">#363366</color>
+    <color name="tokogram_icon_bg_turbo">#37336C</color>
+    <color name="tokogram_icon_bg_nox">#20213F</color>
+</resources>

@@ -280,7 +280,7 @@ import org.telegram.ui.Gifts.GiftRecipientSheet;
 import org.telegram.ui.Components.ProfileGalleryView;
 import org.telegram.ui.Components.ProfileGooeyView;
 import org.telegram.ui.Components.ProfileMusicView;
-import app.exteraless.components.ProfileMusicCard;
+import app.tokogram.components.ProfileMusicCard;
 import com.exteragram.messenger.api.dto.BadgeDTO;
 import com.exteragram.messenger.badges.BadgesController;
 import org.telegram.ui.Components.ProfileBalanceView;
@@ -514,8 +514,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuItem videoCallItem;
     private ActionBarMenuItem editItem;
     private ActionBarMenuItem otherItem;
-    // exteraless plugins: подменю PROFILE_ACTION_MENU в меню «⋮».
-    private app.exteraless.plugins.menus.MenuInjector.SwipeBackMenu pluginsMenu;
+    // tokogram plugins: подменю PROFILE_ACTION_MENU в меню «⋮».
+    private app.tokogram.plugins.menus.MenuInjector.SwipeBackMenu pluginsMenu;
     private ActionBarMenuItem searchItem;
     private ActionBarMenuSubItem editColorItem;
     private ActionBarMenuSubItem linkItem;
@@ -2330,7 +2330,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         getNotificationCenter().addWeakObserver(this, NotificationCenter.profileMusicUpdated);
         getNotificationCenter().addWeakObserver(this, NotificationCenter.updatedChatRanks);
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
-        // exteraless plugins: реестр пунктов меняется, когда плагин включают/выключают.
+        // tokogram plugins: реестр пунктов меняется, когда плагин включают/выключают.
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.pluginMenuItemsUpdated);
         updateRowsIds();
         if (listAdapter != null) {
@@ -2391,8 +2391,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         setActionsMode();
 
-        additionNavigationBarHeight = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
-        additionFloatingButtonOffset = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
+        additionNavigationBarHeight = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
+        additionFloatingButtonOffset = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
 
         return true;
     }
@@ -2646,8 +2646,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     public View createView(Context context) {
         Theme.createProfileResources(context);
         Theme.createChatResources(context, false);
-        additionNavigationBarHeight = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
-        additionFloatingButtonOffset = hasMainTabs ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
+        additionNavigationBarHeight = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsViewHeightDp()) : 0;
+        additionFloatingButtonOffset = hasMainTabs ? dp(app.tokogram.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
 
         BaseFragment lastFragment = parentLayout.getLastFragment();
         if (lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).themeDelegate != null && ((ChatActivity) lastFragment).themeDelegate.getCurrentTheme() != null && !((ChatActivity) lastFragment).themeDelegate.isGiftTheme()) {
@@ -6474,7 +6474,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         final float fade = (float) Math.pow(progress, 1.5d);
         final boolean animateStory = storyView != null && playProfileAnimation != 2;
 
-        if (isTopic || !app.exteraless.appearance.AppearanceConfig.gooeyAvatarAnimation()) {
+        if (isTopic || !app.tokogram.appearance.AppearanceConfig.gooeyAvatarAnimation()) {
             avatarGooey.setAlpha(1f - fade);
             if (giftsView != null) {
                 giftsView.setAlpha(1f - (float) Math.pow(Math.min(progress, 0.6f) / 0.6f, 1.5d));
@@ -6928,7 +6928,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         boolean hasStories = needInsetForStories();
         float size;
-        int cornerType = app.exteraless.appearance.AppearanceConfig.CORNER_TYPE_DEFAULT;
+        int cornerType = app.tokogram.appearance.AppearanceConfig.CORNER_TYPE_DEFAULT;
         if (chatId != 0) {
             TLRPC.Chat chatLocal = getMessagesController().getChat(chatId);
             if (chatLocal != null) {
@@ -6937,10 +6937,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (ChatObject.isForum(chatLocal)) {
                     size = dp(hasStories ? 48 : 76);
-                    cornerType = app.exteraless.appearance.AppearanceConfig.CORNER_TYPE_FORUM;
+                    cornerType = app.tokogram.appearance.AppearanceConfig.CORNER_TYPE_FORUM;
                 } else if (ChatObject.isCommunity(chatLocal)) {
                     size = dp(100);
-                    cornerType = app.exteraless.appearance.AppearanceConfig.CORNER_TYPE_COMMUNITY;
+                    cornerType = app.tokogram.appearance.AppearanceConfig.CORNER_TYPE_COMMUNITY;
                 } else {
                     size = dp(100);
                 }
@@ -6950,7 +6950,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         } else {
             size = dp(100);
         }
-        return app.exteraless.appearance.AppearanceConfig.getAvatarCorners(size, cornerType, hasStories);
+        return app.tokogram.appearance.AppearanceConfig.getAvatarCorners(size, cornerType, hasStories);
     }
 
     private void updateTtlIcon() {
@@ -9744,7 +9744,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void didReceivedNotification(int id, int account, final Object... args) {
         if (id == NotificationCenter.pluginMenuItemsUpdated) {
-            // exteraless plugins: пересобрать подменю PROFILE_ACTION_MENU.
+            // tokogram plugins: пересобрать подменю PROFILE_ACTION_MENU.
             if (pluginsMenu != null) {
                 pluginsMenu.refresh();
             }
@@ -11476,8 +11476,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (userId != 0) {
             TLRPC.User user = getMessagesController().getUser(userId);
             if (userInfo != null && userInfo.saved_music != null && (imageUpdater == null || myProfile)) {
-                if (app.exteraless.appearance.AppearanceConfig.profileMusicCard()
-                        && app.exteraless.nowplaying.NowPlayingController.shouldShowCard(userInfo.saved_music)) {
+                if (app.tokogram.appearance.AppearanceConfig.profileMusicCard()
+                        && app.tokogram.nowplaying.NowPlayingController.shouldShowCard(userInfo.saved_music)) {
                     hasMusicCard = true;
                 } else {
                     hasMusic = true;
@@ -11516,7 +11516,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
                 // Строка настроек NagramX появляется только если её включили на
                 // экране «Other» — как и в общем списке настроек.
-                if (app.exteraless.general.GeneralConfig.showNagramSettings()) {
+                if (app.tokogram.general.GeneralConfig.showNagramSettings()) {
                     nekoRow = rowCount++;
                     nekoSectionRow = rowCount++;
                 }
@@ -11999,12 +11999,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (getParentActivity() == null) {
             return;
         }
-        final boolean card = app.exteraless.appearance.AppearanceConfig.profileMusicCard();
+        final boolean card = app.tokogram.appearance.AppearanceConfig.profileMusicCard();
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
         builder.setTitle(getString(R.string.OEProfileMusicDesign));
         builder.setMessage(getString(card ? R.string.OEProfileMusicUseOfficialInfo : R.string.OEProfileMusicUseCardInfo));
         builder.setPositiveButton(getString(card ? R.string.OEProfileMusicUseOfficial : R.string.OEProfileMusicUseCard), (dialog, which) -> {
-            app.exteraless.appearance.AppearanceConfig.profileMusicCard.setConfigBool(!card);
+            app.tokogram.appearance.AppearanceConfig.profileMusicCard.setConfigBool(!card);
             updateListAnimated(false);
             needLayout(true);
         });
@@ -12042,8 +12042,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             MediaController.getInstance().getPlaylist().clear();
             MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);
             final boolean started = !sameList && MediaController.getInstance().playMessage(savedMusicList.list.get(0));
-            if (!app.exteraless.player.Md3Player.miniEnabled() || !sameList && !started) {
-                showDialog(app.exteraless.player.Md3Player.create(getContext(), getResourceProvider()));
+            if (!app.tokogram.player.Md3Player.miniEnabled() || !sameList && !started) {
+                showDialog(app.tokogram.player.Md3Player.create(getContext(), getResourceProvider()));
                 return;
             }
             if (!sameList) {
@@ -12053,7 +12053,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 MediaController.getInstance().playMessage(playingMessage);
                 return;
             }
-            app.exteraless.player.Md3Player.open(this, getMiniPlayerTransitionSource());
+            app.tokogram.player.Md3Player.open(this, getMiniPlayerTransitionSource());
         }
     }
 
@@ -12370,8 +12370,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         newString2 = getString(R.string.StarRatingLevelNegative).toLowerCase(Locale.ROOT);
                     } else {
                         if (!NekoConfig.sendOnlinePackets.Bool() || NekoConfig.sendOfflinePacketAfterOnline.Bool()) {
-                            final int lastSeen = app.exteraless.ghost.OwnLastSeen.seconds(currentAccount, user);
-                            newString2 = lastSeen > 0 ? app.exteraless.ghost.OwnLastSeen.format(lastSeen) : getString(R.string.VoipOfflineTitle);
+                            final int lastSeen = app.tokogram.ghost.OwnLastSeen.seconds(currentAccount, user);
+                            newString2 = lastSeen > 0 ? app.tokogram.ghost.OwnLastSeen.format(lastSeen) : getString(R.string.VoipOfflineTitle);
                         } else {
                             newString2 = LocaleController.getString(R.string.Online);
                         }
@@ -13315,7 +13315,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             actionsView.commitActions();
         }
 
-        // exteraless plugins: подменю PROFILE_ACTION_MENU в конце меню «⋮».
+        // tokogram plugins: подменю PROFILE_ACTION_MENU в конце меню «⋮».
         if (otherItem != null) {
             java.util.Map<String, Object> pluginMenuContext = new java.util.HashMap<>();
             pluginMenuContext.put("account", currentAccount);
@@ -13332,9 +13332,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 pluginMenuContext.put("chat", getMessagesController().getChat(chatId));
                 pluginMenuContext.put("chatId", chatId);
             }
-            pluginsMenu = app.exteraless.plugins.menus.MenuInjector.attachSwipeBackMenu(
+            pluginsMenu = app.tokogram.plugins.menus.MenuInjector.attachSwipeBackMenu(
                     otherItem,
-                    app.exteraless.plugins.MenuItemRecord.MenuType.PROFILE_ACTION_MENU,
+                    app.tokogram.plugins.MenuItemRecord.MenuType.PROFILE_ACTION_MENU,
                     pluginMenuContext, resourcesProvider, pluginsMenu);
         }
 
@@ -13968,7 +13968,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 ArrayList<File> files = new ArrayList<>();
 
                 files.addAll(Arrays.asList(dir.listFiles()));
-                files.addAll(Arrays.asList(app.exteraless.plugins.PluginLog.files()));
+                files.addAll(Arrays.asList(app.tokogram.plugins.PluginLog.files()));
 
                 File filesDir = ApplicationLoader.getFilesDirFixed();
                 filesDir = new File(filesDir, "malformed_database/");
@@ -18053,17 +18053,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int additionFloatingButtonOffset;
     private int navigationBarHeight;
     private int miniPlayerPadding;
-    private app.exteraless.player.PlayerMiniView miniPlayer;
+    private app.tokogram.player.PlayerMiniView miniPlayer;
 
     private void createMiniPlayer(Context context) {
         if (hasMainTabs || inPreviewMode || contentView == null) {
             miniPlayer = null;
             return;
         }
-        miniPlayer = new app.exteraless.player.PlayerMiniView(context, this, resourcesProvider);
+        miniPlayer = new app.tokogram.player.PlayerMiniView(context, this, resourcesProvider);
         miniPlayer.setBottomOnly(true);
         miniPlayer.setOffsetListener(this::onMiniPlayerOffsetChanged);
-        final FrameLayout.LayoutParams lp = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, app.exteraless.player.PlayerMiniView.HEIGHT_DP + 16, Gravity.BOTTOM);
+        final FrameLayout.LayoutParams lp = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, app.tokogram.player.PlayerMiniView.HEIGHT_DP + 16, Gravity.BOTTOM);
         contentView.addView(miniPlayer, lp);
         updateMiniPlayerPosition();
         miniPlayer.update(false);
@@ -18099,11 +18099,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         sharedMediaLayout.giftsContainer.setButtonOffset(navigationBarHeight + additionFloatingButtonOffset + miniPlayerOffset);
     }
 
-    private app.exteraless.player.PlayerMiniView getMiniPlayerTransitionSource() {
+    private app.tokogram.player.PlayerMiniView getMiniPlayerTransitionSource() {
         if (miniPlayer != null && miniPlayer.canTransition()) {
             return miniPlayer;
         }
-        return hasMainTabs ? app.exteraless.player.PlayerMiniView.findTransitionSource(getParentActivity()) : null;
+        return hasMainTabs ? app.tokogram.player.PlayerMiniView.findTransitionSource(getParentActivity()) : null;
     }
 
     @Override

@@ -158,7 +158,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      * внутри плитки, сама плитка остаётся в сетке.
      */
     private boolean showCameraTile() {
-        return !app.exteraless.chats.ChatsConfig.hideCameraTile.Bool() || noCameraPermissions;
+        return !app.tokogram.chats.ChatsConfig.hideCameraTile.Bool() || noCameraPermissions;
     }
 
     private RecyclerListView cameraPhotoRecyclerView;
@@ -3466,7 +3466,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 parentAlert.getPhotoPreviewLayout().invalidateGroupsView();
             }
         } else if (id == open_in) {
-            if (parentAlert.avatarPicker == 0 && app.exteraless.chats.AttachMediaPicker.launchPicker(parentAlert)) {
+            if (parentAlert.avatarPicker == 0 && app.tokogram.chats.AttachMediaPicker.launchPicker(parentAlert)) {
                 return;
             }
             try {

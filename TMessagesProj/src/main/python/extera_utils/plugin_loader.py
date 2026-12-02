@@ -1,6 +1,6 @@
-"""Java-facing plugin loader: import, lifecycle, hook dispatch — exteraless plugin SDK.
+"""Java-facing plugin loader: import, lifecycle, hook dispatch — tokogram plugin SDK.
 
-The Java engine (app.exteraless.plugins.PythonPluginsEngine) calls the
+The Java engine (app.tokogram.plugins.PythonPluginsEngine) calls the
 module-level functions of this module via Chaquopy. All return values that
 cross the bridge are JSON strings, plain strings or booleans.
 
@@ -119,11 +119,11 @@ _java_runtime_class = _RUNTIME_UNSET
 
 
 def _java_runtime():
-    """app.exteraless.plugins.PluginRuntime или None (нет JVM / старая сборка)."""
+    """app.tokogram.plugins.PluginRuntime или None (нет JVM / старая сборка)."""
     global _java_runtime_class
     if _java_runtime_class is _RUNTIME_UNSET:
         try:
-            from app.exteraless.plugins import PluginRuntime as _Runtime
+            from app.tokogram.plugins import PluginRuntime as _Runtime
             _java_runtime_class = _Runtime
         except Exception:
             _java_runtime_class = None
@@ -316,7 +316,7 @@ _OUT_OF_SYNC = [p for p in (PERM_UI, PERM_MESSAGES_READ, PERM_MESSAGES_SEND,
                             PERM_SETTINGS, PERM_HOOKS, PERM_NATIVE)
                 if p not in KNOWN_PERMISSIONS]
 if _OUT_OF_SYNC:  # набор разошёлся с metadata_parser/PluginPermissions — это баг
-    print(f"[exteraless:plugin_loader] unknown permission keys {_OUT_OF_SYNC}",
+    print(f"[tokogram:plugin_loader] unknown permission keys {_OUT_OF_SYNC}",
           file=sys.stderr)
 
 # Файл плагина -> его id. Заполняется ДО exec_module, иначе импорты верхнего
@@ -469,19 +469,19 @@ _JAVA_CLASS_RULES = {
 #: (`PluginTrustLevel.setLevel(id, 2)`, `PluginPermissions.grant(id, "native")`)
 #: выдавал себе TRUSTED. Ни один плагин каталога эти классы не зовёт.
 _JAVA_CLASS_DENIED = frozenset({
-    "app.exteraless.plugins.PluginPermissions",
-    "app.exteraless.plugins.PluginTrustLevel",
-    "app.exteraless.plugins.PluginGrantStore",
-    "app.exteraless.plugins.SignedGrantPreferences",
-    "app.exteraless.plugins.PluginSinkGate",
-    "app.exteraless.plugins.PluginsWatchdog",
-    "app.exteraless.plugins.PluginRuntime",
-    "app.exteraless.plugins.PluginServices",
-    "app.exteraless.plugins.PluginAuditJournal",
-    "app.exteraless.plugins.PluginDenialNotice",
-    "app.exteraless.plugins.files.FilesControllerJava",
-    "app.exteraless.plugins.intents.IntentsDispatcher",
-    "app.exteraless.plugins.menus.MenusController",
+    "app.tokogram.plugins.PluginPermissions",
+    "app.tokogram.plugins.PluginTrustLevel",
+    "app.tokogram.plugins.PluginGrantStore",
+    "app.tokogram.plugins.SignedGrantPreferences",
+    "app.tokogram.plugins.PluginSinkGate",
+    "app.tokogram.plugins.PluginsWatchdog",
+    "app.tokogram.plugins.PluginRuntime",
+    "app.tokogram.plugins.PluginServices",
+    "app.tokogram.plugins.PluginAuditJournal",
+    "app.tokogram.plugins.PluginDenialNotice",
+    "app.tokogram.plugins.files.FilesControllerJava",
+    "app.tokogram.plugins.intents.IntentsDispatcher",
+    "app.tokogram.plugins.menus.MenusController",
     "java.lang.ProcessBuilder",
     "java.lang.Process",
     "java.lang.ProcessImpl",
@@ -585,7 +585,7 @@ def engine_java_class(name):
     except Exception as e:
         # Не через _log: он ходит в android_utils.log, а тот сам резолвит мост
         # этой же функцией — на хосте без Chaquopy получалась бы рекурсия.
-        print(f"[exteraless:plugin_loader] engine class {name!r} unavailable: {e}",
+        print(f"[tokogram:plugin_loader] engine class {name!r} unavailable: {e}",
               file=sys.stderr)
         return None
     finally:
@@ -607,7 +607,7 @@ def guard_java_class(name):
     Полной эту проверку считать нельзя: 210 плагинов каталога тянут
     org.telegram.* обычным импортом на верхнем уровне модуля, и туда она не
     достаёт. Настоящая граница — хуки на самих действиях
-    (app.exteraless.plugins.PluginSinkGate), эта проверка лишь снимает самый
+    (app.tokogram.plugins.PluginSinkGate), эта проверка лишь снимает самый
     ходовой путь: 178 плагинов зовут find_class, 94 — jclass.
     """
     if unsafe_mode() or _engine_lookup():
@@ -747,7 +747,7 @@ def _install_reflection_gate() -> None:
         if get_reflection_policy is None or get_reflection_policy() is not _reflection_gate:
             set_reflection_policy(_reflection_gate)
     except Exception as e:
-        print(f"[exteraless:plugin_loader] reflection gate install failed: {e}",
+        print(f"[tokogram:plugin_loader] reflection gate install failed: {e}",
               file=sys.stderr)
         return
     try:
@@ -762,7 +762,7 @@ def _log(message: str) -> None:
         from android_utils import log as _android_log
         _android_log(message)
     except Exception:
-        print(f"[exteraless:plugin_loader] {message}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] {message}", file=sys.stderr)
 
 
 _logged_denials = set()
@@ -1034,7 +1034,7 @@ def _permissions():
     global _permissions_class
     if _permissions_class is _PERMISSIONS_UNSET:
         try:
-            from app.exteraless.plugins import PythonBridge
+            from app.tokogram.plugins import PythonBridge
             _permissions_class = PythonBridge
         except Exception:
             return None
@@ -1211,7 +1211,7 @@ def _sandboxed_import_module(name, package=None):
     return _original_import_module(name, package)
 
 
-_sandboxed_import_module._exteraless_sandbox = True
+_sandboxed_import_module._tokogram_sandbox = True
 
 
 def _log_neighbour_import_failure(name, exc) -> None:
@@ -1325,8 +1325,8 @@ def _sandboxed_import(name, globals=None, locals=None, fromlist=(), level=0):
     except ModuleNotFoundError as exc:
         # Chaquopy отдаёт «No module named 'org'» — корень пакета, а не то, что
         # действительно не нашлось. Настоящий запрос знает только этот кадр.
-        if getattr(exc, "_exteraless_java_import", None) is None:
-            exc._exteraless_java_import = (name, tuple(fromlist or ()))
+        if getattr(exc, "_tokogram_java_import", None) is None:
+            exc._tokogram_java_import = (name, tuple(fromlist or ()))
         raise
     if key is not None and _cacheable_java_import(module, name, key[1]):
         if len(_java_from_imports) >= _JAVA_FROM_IMPORTS_MAX:
@@ -1335,7 +1335,7 @@ def _sandboxed_import(name, globals=None, locals=None, fromlist=(), level=0):
     return module
 
 
-_sandboxed_import._exteraless_sandbox = True
+_sandboxed_import._tokogram_sandbox = True
 
 _java_from_imports = {}
 _JAVA_FROM_IMPORTS_MAX = 4096
@@ -1391,7 +1391,7 @@ def _sandboxed_open(file, mode="r", *args, **kwargs):
         _context_state.open_checked = previous
 
 
-_sandboxed_open._exteraless_sandbox = True
+_sandboxed_open._tokogram_sandbox = True
 
 
 #: Функции os, работающие с уже открытым дескриптором или со ссылкой.
@@ -1410,7 +1410,7 @@ def _install_fd_guards() -> None:
     try:
         for name in _FD_FUNCTIONS:
             original = getattr(os, name, None)
-            if original is None or getattr(original, "_exteraless_sandbox", False):
+            if original is None or getattr(original, "_tokogram_sandbox", False):
                 continue
             _original_fd_functions[name] = original
 
@@ -1427,13 +1427,13 @@ def _install_fd_guards() -> None:
                         pass
                     return func(*args, **kwargs)
 
-                guarded._exteraless_sandbox = True
+                guarded._tokogram_sandbox = True
                 guarded.__name__ = func_name
                 return guarded
 
             setattr(os, name, make(name, original))
     except Exception as e:
-        print(f"[exteraless:plugin_loader] fd guards failed: {e}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] fd guards failed: {e}", file=sys.stderr)
 
 
 _NEVER_FOR_PLUGINS = (
@@ -1452,7 +1452,7 @@ def _never_for_plugins(module_name, name, original, what):
                 f"plugins ({module_name}.{name})")
         return original(*args, **kwargs)
 
-    guarded._exteraless_sandbox = True
+    guarded._tokogram_sandbox = True
     guarded.__name__ = name
     return guarded
 
@@ -1465,7 +1465,7 @@ def _install_process_guards() -> None:
             continue
         try:
             original = getattr(module, name, None)
-            if original is None or getattr(original, "_exteraless_sandbox", False):
+            if original is None or getattr(original, "_tokogram_sandbox", False):
                 continue
             guarded = _never_for_plugins(module_name, name, original, what)
             setattr(module, name, guarded)
@@ -1474,7 +1474,7 @@ def _install_process_guards() -> None:
                 if subprocess is not None and getattr(subprocess, "_fork_exec", None) is original:
                     subprocess._fork_exec = guarded
         except Exception as e:
-            print(f"[exteraless:plugin_loader] {module_name}.{name} guard failed: {e}",
+            print(f"[tokogram:plugin_loader] {module_name}.{name} guard failed: {e}",
                   file=sys.stderr)
 
 
@@ -1503,13 +1503,13 @@ def _install_thread_marking() -> None:
     try:
         import threading
         original_run = threading.Thread.run
-        if getattr(original_run, "_exteraless_marked", False):
+        if getattr(original_run, "_tokogram_marked", False):
             return
 
         def run(self):
             owner = None
             try:
-                owner = getattr(self, "_exteraless_owner", None)
+                owner = getattr(self, "_tokogram_owner", None)
                 if owner is None:
                     owner = owner_of_object(getattr(self, "_target", None))
                 if owner is None:
@@ -1523,11 +1523,11 @@ def _install_thread_marking() -> None:
             with _thread_mark(owner):
                 return original_run(self)
 
-        run._exteraless_marked = True
+        run._tokogram_marked = True
         threading.Thread.run = run
 
         original_start = threading.Thread.start
-        if not getattr(original_start, "_exteraless_marked", False):
+        if not getattr(original_start, "_tokogram_marked", False):
             def start(self):
                 # Владельца берём в момент запуска, на стеке создателя: у
                 # threading.Timer колбэк лежит в .function, а воркеры
@@ -1535,16 +1535,16 @@ def _install_thread_marking() -> None:
                 # библиотеки — по объекту потока владелец в обоих случаях
                 # не определяется, и поток уходил без метки.
                 try:
-                    if getattr(self, "_exteraless_owner", None) is None:
-                        self._exteraless_owner = plugin_frame_owner()
+                    if getattr(self, "_tokogram_owner", None) is None:
+                        self._tokogram_owner = plugin_frame_owner()
                 except Exception:
                     pass
                 return original_start(self)
 
-            start._exteraless_marked = True
+            start._tokogram_marked = True
             threading.Thread.start = start
     except Exception as e:
-        print(f"[exteraless:plugin_loader] thread marking failed: {e}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] thread marking failed: {e}", file=sys.stderr)
 
 
 def _install_raw_thread_marking() -> None:
@@ -1552,7 +1552,7 @@ def _install_raw_thread_marking() -> None:
         import _thread
         import threading
         original = _thread.start_new_thread
-        if getattr(original, "_exteraless_marked", False):
+        if getattr(original, "_tokogram_marked", False):
             return
 
         def start_new_thread(function, args=(), kwargs=None, *rest):
@@ -1570,14 +1570,14 @@ def _install_raw_thread_marking() -> None:
                 return original(target, args, *rest)
             return original(target, args, kwargs, *rest)
 
-        start_new_thread._exteraless_marked = True
+        start_new_thread._tokogram_marked = True
         _thread.start_new_thread = start_new_thread
         if hasattr(_thread, "start_new"):
             _thread.start_new = start_new_thread
         if getattr(threading, "_start_new_thread", None) is original:
             threading._start_new_thread = start_new_thread
     except Exception as e:
-        print(f"[exteraless:plugin_loader] raw thread marking failed: {e}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] raw thread marking failed: {e}", file=sys.stderr)
 
 
 _MESSAGE_DATABASES = ("cache4.db",)
@@ -1618,7 +1618,7 @@ def _mirror_on_native_module(name, original, replacement) -> None:
         if native is not None and getattr(native, name, None) is original:
             setattr(native, name, replacement)
     except Exception as e:
-        print(f"[exteraless:plugin_loader] native {name} guard failed: {e}",
+        print(f"[tokogram:plugin_loader] native {name} guard failed: {e}",
               file=sys.stderr)
 
 
@@ -1678,7 +1678,7 @@ def _int_shim(original):
             return original(self, *coerced)
         return bound(*coerced)
 
-    shim._exteraless_int_shim = True
+    shim._tokogram_int_shim = True
     return shim
 
 
@@ -1722,20 +1722,20 @@ def _install_color_int_shims() -> None:
             cls = jclass(class_name)
             names = _int_over_long_methods(class_name)
         except Exception as e:
-            print(f"[exteraless:plugin_loader] int shim scan failed for {class_name}: {e}",
+            print(f"[tokogram:plugin_loader] int shim scan failed for {class_name}: {e}",
                   file=sys.stderr)
             continue
         for name in names:
             try:
                 original = getattr(cls, name, None)
-                if original is None or getattr(original, "_exteraless_int_shim", False):
+                if original is None or getattr(original, "_tokogram_int_shim", False):
                     continue
                 _set_class_attr(cls, name, _int_shim(original))
-                if not getattr(getattr(cls, name, None), "_exteraless_int_shim", False):
-                    print(f"[exteraless:plugin_loader] int shim for {class_name}.{name} "
+                if not getattr(getattr(cls, name, None), "_tokogram_int_shim", False):
+                    print(f"[tokogram:plugin_loader] int shim for {class_name}.{name} "
                           f"did not stick", file=sys.stderr)
             except Exception as e:
-                print(f"[exteraless:plugin_loader] int shim for {class_name}.{name} "
+                print(f"[tokogram:plugin_loader] int shim for {class_name}.{name} "
                       f"failed: {e}", file=sys.stderr)
 
 
@@ -1790,7 +1790,7 @@ def _install_dual_member_setters() -> None:
             cls = jclass(class_name)
             fields = _dual_member_fields(class_name)
         except Exception as e:
-            print(f"[exteraless:plugin_loader] field setter scan failed for {class_name}: {e}",
+            print(f"[tokogram:plugin_loader] field setter scan failed for {class_name}: {e}",
                   file=sys.stderr)
             continue
         if not fields:
@@ -1806,7 +1806,7 @@ def _install_dual_member_setters() -> None:
         try:
             _set_class_attr(cls, "__setattr__", __setattr__)
         except Exception as e:
-            print(f"[exteraless:plugin_loader] field setters for {class_name} failed: {e}",
+            print(f"[tokogram:plugin_loader] field setters for {class_name} failed: {e}",
                   file=sys.stderr)
 
 
@@ -1890,7 +1890,7 @@ def _install_dual_member_reads() -> None:
                 method = getattr(cls, name)
                 _set_class_attr(cls, name, _DualMember(name, field, method))
         except Exception as e:
-            print(f"[exteraless:plugin_loader] dual member reads failed for {class_name}: {e}",
+            print(f"[tokogram:plugin_loader] dual member reads failed for {class_name}: {e}",
                   file=sys.stderr)
 
 
@@ -2020,13 +2020,13 @@ def _install_java_getters() -> None:
         original = getattr(root, "__getattr__", None)
         _set_class_attr(root, "__getattr__", _java_getattr(original))
     except Exception as e:
-        print(f"[exteraless:plugin_loader] java getters failed: {e}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] java getters failed: {e}", file=sys.stderr)
         return
     try:
         proxy = jclass("com.chaquo.python.PyProxy")
         _set_class_attr(proxy, "__setattr__", _java_setattr(root.__setattr__))
     except Exception as e:
-        print(f"[exteraless:plugin_loader] proxy attribute cache failed: {e}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] proxy attribute cache failed: {e}", file=sys.stderr)
 
 
 def _install_jclass_guard() -> None:
@@ -2039,7 +2039,7 @@ def _install_jclass_guard() -> None:
     try:
         import java
         original = getattr(java, "jclass", None)
-        if original is None or getattr(original, "_exteraless_guard", False):
+        if original is None or getattr(original, "_tokogram_guard", False):
             return
 
         from .class_aliases import resolve, adapt
@@ -2070,11 +2070,11 @@ def _install_jclass_guard() -> None:
             except Exception:
                 return found
 
-        jclass._exteraless_guard = True
+        jclass._tokogram_guard = True
         java.jclass = jclass
         _mirror_on_native_module("jclass", original, jclass)
     except Exception as e:
-        print(f"[exteraless:plugin_loader] jclass guard failed: {e}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] jclass guard failed: {e}", file=sys.stderr)
 
 
 _PROXY_DEFAULTS = {
@@ -2138,11 +2138,11 @@ def _guard_proxy_method(fn, default, owner):
 
         def on_error(e):
             if isinstance(e, PermissionError):
-                print(f"[exteraless:plugin_loader] {owner}.{name} denied: {e}",
+                print(f"[tokogram:plugin_loader] {owner}.{name} denied: {e}",
                       file=sys.stderr)
                 return
             import traceback
-            print(f"[exteraless:plugin_loader] {owner}.{name} "
+            print(f"[tokogram:plugin_loader] {owner}.{name} "
                   f"raised into Java:\n{traceback.format_exc()}", file=sys.stderr)
 
         return GuardedMethod(fn, default, on_error)
@@ -2154,16 +2154,16 @@ def _guard_proxy_method(fn, default, owner):
         try:
             return fn(*args, **kwargs)
         except PermissionError as e:
-            print(f"[exteraless:plugin_loader] {owner}.{fn.__name__} denied: {e}",
+            print(f"[tokogram:plugin_loader] {owner}.{fn.__name__} denied: {e}",
                   file=sys.stderr)
             return default
         except Exception:
             import traceback
-            print(f"[exteraless:plugin_loader] {owner}.{fn.__name__} "
+            print(f"[tokogram:plugin_loader] {owner}.{fn.__name__} "
                   f"raised into Java:\n{traceback.format_exc()}", file=sys.stderr)
             return default
 
-    guarded._exteraless_guarded = True
+    guarded._tokogram_guarded = True
     return guarded
 
 
@@ -2173,7 +2173,7 @@ def _guard_proxy_subclass(cls, defaults):
             continue
         if defaults and name not in defaults:
             continue
-        if getattr(value, "_exteraless_guarded", False):
+        if getattr(value, "_tokogram_guarded", False):
             continue
         if isinstance(value, (staticmethod, classmethod, type)):
             continue
@@ -2218,27 +2218,27 @@ def _install_proxy_class_guard() -> None:
     try:
         from java import jclass
         root = jclass("java.lang.Object")
-        if getattr(getattr(vars(root).get("__init_subclass__"), "__func__", None), "_exteraless_guard", False):
+        if getattr(getattr(vars(root).get("__init_subclass__"), "__func__", None), "_tokogram_guard", False):
             return
 
         def __init_subclass__(cls, **kwargs):
             try:
                 _guard_new_proxy_class(cls)
             except Exception as e:
-                print(f"[exteraless:plugin_loader] proxy class guard skipped: {e}",
+                print(f"[tokogram:plugin_loader] proxy class guard skipped: {e}",
                       file=sys.stderr)
 
-        __init_subclass__._exteraless_guard = True
+        __init_subclass__._tokogram_guard = True
         _set_class_attr(root, "__init_subclass__", classmethod(__init_subclass__))
     except Exception as e:
-        print(f"[exteraless:plugin_loader] proxy class guard failed: {e}", file=sys.stderr)
+        print(f"[tokogram:plugin_loader] proxy class guard failed: {e}", file=sys.stderr)
 
 
 def _install_dynamic_proxy_guard() -> None:
     try:
         import java
         original = getattr(java, "dynamic_proxy", None)
-        if original is None or getattr(original, "_exteraless_guard", False):
+        if original is None or getattr(original, "_tokogram_guard", False):
             return
 
         def dynamic_proxy(*interfaces, **kwargs):
@@ -2251,15 +2251,15 @@ def _install_dynamic_proxy_guard() -> None:
 
                 base.__init_subclass__ = classmethod(__init_subclass__)
             except Exception as e:
-                print(f"[exteraless:plugin_loader] proxy guard skipped: {e}",
+                print(f"[tokogram:plugin_loader] proxy guard skipped: {e}",
                       file=sys.stderr)
             return base
 
-        dynamic_proxy._exteraless_guard = True
+        dynamic_proxy._tokogram_guard = True
         java.dynamic_proxy = dynamic_proxy
         _mirror_on_native_module("dynamic_proxy", original, dynamic_proxy)
     except Exception as e:
-        print(f"[exteraless:plugin_loader] dynamic_proxy guard failed: {e}",
+        print(f"[tokogram:plugin_loader] dynamic_proxy guard failed: {e}",
               file=sys.stderr)
 
 
@@ -2312,7 +2312,7 @@ def _callable_interface_proxy(interface, fn):
         import types
 
         def forward(self, *args):
-            return self._exteraless_callable(*args)
+            return self._tokogram_callable(*args)
 
         forward.__name__ = name
         proxy_class = types.new_class(
@@ -2321,7 +2321,7 @@ def _callable_interface_proxy(interface, fn):
             exec_body=lambda namespace: namespace.update({name: forward}))
         _CALLABLE_INTERFACE_PROXIES[key] = proxy_class
     proxy = proxy_class()
-    proxy._exteraless_callable = fn
+    proxy._tokogram_callable = fn
     return proxy
 
 
@@ -2345,7 +2345,7 @@ def _install_interface_call_shim() -> None:
     try:
         from java.chaquopy import JavaClass
         original = JavaClass.__call__
-        if getattr(original, "_exteraless_guard", False):
+        if getattr(original, "_tokogram_guard", False):
             return
 
         def __call__(cls, *args, **kwargs):
@@ -2364,10 +2364,10 @@ def _install_interface_call_shim() -> None:
                     raise
                 return proxy
 
-        __call__._exteraless_guard = True
+        __call__._tokogram_guard = True
         JavaClass.__call__ = __call__
     except Exception as e:
-        print(f"[exteraless:plugin_loader] interface call shim failed: {e}",
+        print(f"[tokogram:plugin_loader] interface call shim failed: {e}",
               file=sys.stderr)
 
 
@@ -2526,7 +2526,7 @@ def _install_sandbox() -> None:
             # возвращает None и передаёт очередь дальше.
             sys.meta_path.insert(0, _PermissionFinder())
     except Exception as e:
-        print(f"[exteraless:plugin_loader] sandbox install failed: {e}",
+        print(f"[tokogram:plugin_loader] sandbox install failed: {e}",
               file=sys.stderr)
 
 
@@ -2563,7 +2563,7 @@ def _missing_java_classes(exc: BaseException) -> List[str]:
     только корень («org»), а плагину нужно увидеть полное имя класса —
     в форке половина классов эталона называется иначе или отсутствует.
     """
-    requested = getattr(exc, "_exteraless_java_import", None)
+    requested = getattr(exc, "_tokogram_java_import", None)
     if not requested:
         return []
     module, fromlist = requested
@@ -2585,7 +2585,7 @@ def _missing_java_classes(exc: BaseException) -> List[str]:
 
 
 def _gated_java_import(exc: BaseException) -> Optional[str]:
-    requested = getattr(exc, "_exteraless_java_import", None)
+    requested = getattr(exc, "_tokogram_java_import", None)
     if not requested:
         return None
     module, fromlist = requested
@@ -2948,7 +2948,7 @@ def load_plugin(path: str, plugin_id: str) -> str:
         clock.lap("import")
         plugin_class = _find_plugin_class(module, path, plugin_id)
         instance = plugin_class()
-        instance._exteraless_attach(plugin_id)
+        instance._tokogram_attach(plugin_id)
         for key in ("name", "description", "author", "version", "icon",
                     "app_version", "sdk_version", "requirements"):
             try:
@@ -3059,9 +3059,9 @@ def _unload_record(plugin_id: str, quiet: bool, clock=None):
             clock.lap("on_plugin_unload")
         _mark_disabled(instance)
         try:
-            if instance is not None and hasattr(instance, "_exteraless_cleanup_resources"):
+            if instance is not None and hasattr(instance, "_tokogram_cleanup_resources"):
                 with plugin_context(plugin_id):
-                    instance._exteraless_cleanup_resources()
+                    instance._tokogram_cleanup_resources()
         except Exception:
             pass
         if clock is not None:
@@ -3130,7 +3130,7 @@ def uninstall_plugin(plugin_id: str) -> None:
         try:
             pip_controller.remove_requirements(plugin_id)
         except Exception as e:
-            print(f"[exteraless:plugin_loader] remove_requirements({plugin_id!r}) "
+            print(f"[tokogram:plugin_loader] remove_requirements({plugin_id!r}) "
                   f"failed: {e}", file=sys.stderr)
         finally:
             _context_state.engine_write = previous
@@ -3138,7 +3138,7 @@ def uninstall_plugin(plugin_id: str) -> None:
     try:
         import elyx_runtime
         if hasattr(elyx_runtime, "purge_plugin"):
-            from app.exteraless.plugins import PythonBridge
+            from app.tokogram.plugins import PythonBridge
             elyx_runtime.purge_plugin(str(PythonBridge.getPluginsDir()), plugin_id)
     except Exception:
         pass
@@ -3784,7 +3784,7 @@ def notify_setting_changed(plugin_id: str, key: str, json_value: str) -> None:
 
 def invalidate_settings_mirror(plugin_id: str) -> None:
     record = plugins.get(plugin_id)
-    drop = getattr(getattr(record, "instance", None), "_exteraless_drop_settings_cache", None)
+    drop = getattr(getattr(record, "instance", None), "_tokogram_drop_settings_cache", None)
     if callable(drop):
         drop()
     mirror = sys.modules.get("plugin_settings")
@@ -3828,7 +3828,7 @@ def _build_custom_view(item, context, plugin=None):
         return None
     if getattr(factory, "getClass", None) is not None:
         from java import jclass
-        custom_setting = jclass("app.exteraless.plugins.models.CustomSetting")
+        custom_setting = jclass("app.tokogram.plugins.models.CustomSetting")
         if isinstance(factory, custom_setting.Factory):
             return custom_setting(factory, getattr(item, "factory_args", None),
                                   getattr(item, "on_click", None),
@@ -3930,7 +3930,7 @@ def start_dev_server() -> None:
         import dev_server
         dev_server.start()
     except Exception as e:
-        print(f"[exteraless:plugin_loader] dev server start failed: {e}",
+        print(f"[tokogram:plugin_loader] dev server start failed: {e}",
               file=sys.stderr)
     return None
 
@@ -3959,7 +3959,7 @@ def _extract_native_assets() -> None:
                 try:
                     zip_file.extract_if_changed(info, finder.extract_root)
                 except Exception as e:
-                    print(f"[exteraless:plugin_loader] extract {name} failed: {e}",
+                    print(f"[tokogram:plugin_loader] extract {name} failed: {e}",
                           file=sys.stderr)
 
 
@@ -3976,5 +3976,5 @@ if pip_controller is not None:
     try:
         pip_controller.restore_sys_path()
     except Exception as e:
-        print(f"[exteraless:plugin_loader] restore_sys_path failed: {e}",
+        print(f"[tokogram:plugin_loader] restore_sys_path failed: {e}",
               file=sys.stderr)

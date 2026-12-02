@@ -1,4 +1,4 @@
-"""Public plugin API (BasePlugin, hook/menu contracts) — part of the exteraless plugin SDK.
+"""Public plugin API (BasePlugin, hook/menu contracts) — part of the tokogram plugin SDK.
 
 This module is import-safe without Chaquopy: the Java bridge is resolved at
 import time inside try/except, and every bridge call degrades gracefully when
@@ -37,10 +37,10 @@ def _engine_class(name):
 
 
 try:
-    from app.exteraless.plugins import PluginServices, PythonBridge
+    from app.tokogram.plugins import PluginServices, PythonBridge
 except Exception:  # host interpreter (no Chaquopy) — see fallback paths below
-    PluginServices = _engine_class("app.exteraless.plugins.PluginServices")
-    PythonBridge = _engine_class("app.exteraless.plugins.PythonBridge")
+    PluginServices = _engine_class("app.tokogram.plugins.PluginServices")
+    PythonBridge = _engine_class("app.tokogram.plugins.PythonBridge")
 
 
 # Hook contracts
@@ -154,7 +154,7 @@ def _sdk_log(message: str) -> None:
         from android_utils import log
         log(message)
     except Exception:
-        print(f"[exteraless:sdk] {message}", file=sys.stderr)
+        print(f"[tokogram:sdk] {message}", file=sys.stderr)
 
 
 class XposedHook(ABC):
@@ -182,11 +182,11 @@ class BaseHook(XposedHook):
         self.after = after
         self.before_filters = before_filters
         self.after_filters = after_filters
-        self.__dict__["_exteraless_before"] = before
-        self.__dict__["_exteraless_after"] = after
+        self.__dict__["_tokogram_before"] = before
+        self.__dict__["_tokogram_after"] = after
 
-    def _exteraless_phase(self, phase: str):
-        callback = self.__dict__.get("_exteraless_" + phase)
+    def _tokogram_phase(self, phase: str):
+        callback = self.__dict__.get("_tokogram_" + phase)
         if callback is None:
             raise AttributeError(f"{type(self).__name__!r} object has no attribute {phase + '_hooked_method'!r}")
         plugin = self.__dict__.get("plugin")
@@ -208,11 +208,11 @@ class BaseHook(XposedHook):
 
     @property
     def before_hooked_method(self):
-        return self._exteraless_phase("before")
+        return self._tokogram_phase("before")
 
     @property
     def after_hooked_method(self):
-        return self._exteraless_phase("after")
+        return self._tokogram_phase("after")
 
 
 class MethodHook(BaseHook):
@@ -237,7 +237,7 @@ class _PluginsControllerProxy:
 
     Published plugins import the controller either from here or straight from
     the reference Java package. This fork's controller lives in
-    ``app.exteraless.plugins``, so attribute access is forwarded to it and the
+    ``app.tokogram.plugins``, so attribute access is forwarded to it and the
     Java package rename stays invisible to the plugin.
     """
 
@@ -248,7 +248,7 @@ class _PluginsControllerProxy:
             from java import jclass
 
             _PluginsControllerProxy._java = jclass(
-                "app.exteraless.plugins.PluginsController")
+                "app.tokogram.plugins.PluginsController")
         return _PluginsControllerProxy._java
 
     def getInstance(self):
@@ -743,14 +743,14 @@ _PARTIAL_HOOKS_UNSUPPORTED = "Partial hooks require native hook-core support"
 def _unload_in_cleanup_context(fn):
     @functools.wraps(fn)
     def on_plugin_unload(self, *args, **kwargs):
-        scope = self.__dict__.get("_exteraless_lifecycle")
+        scope = self.__dict__.get("_tokogram_lifecycle")
         if scope is None:
             return fn(self, *args, **kwargs)
         from extera_utils import lifecycle
         with lifecycle.cleanup_context(scope):
             return fn(self, *args, **kwargs)
 
-    on_plugin_unload.__exteraless_cleanup_context__ = True
+    on_plugin_unload.__tokogram_cleanup_context__ = True
     return on_plugin_unload
 
 
@@ -768,9 +768,9 @@ def _intent_hook_is_after(kind) -> bool:
 class BasePlugin:
     """Base class every plugin must subclass exactly once per module."""
 
-    _exteraless_plugin_id: Optional[str] = None
+    _tokogram_plugin_id: Optional[str] = None
     MenuType = MenuItemType
-    _exteraless_send_message_registered = False
+    _tokogram_send_message_registered = False
 
     #: Идентификатор плагина. Плагины читают именно `self.id` — так называется
     #: это поле у exteraGram, и без него у них падает всё, что обращается к
@@ -782,7 +782,7 @@ class BasePlugin:
         super().__init_subclass__(**kwargs)
         unload = cls.__dict__.get("on_plugin_unload")
         if isinstance(unload, types.FunctionType) \
-                and not getattr(unload, "__exteraless_cleanup_context__", False):
+                and not getattr(unload, "__tokogram_cleanup_context__", False):
             try:
                 cls.on_plugin_unload = _unload_in_cleanup_context(unload)
             except Exception:
@@ -820,38 +820,38 @@ class BasePlugin:
     def on_updates_hook(self, container_name, account, updates):
         return None
 
-    # ---- internal state (managed by the loader via _exteraless_attach) ----
+    # ---- internal state (managed by the loader via _tokogram_attach) ----
 
-    def _exteraless_state(self, name: str, factory):
+    def _tokogram_state(self, name: str, factory):
         value = self.__dict__.get(name)
         if not isinstance(value, factory):
             value = factory()
             self.__dict__[name] = value
         return value
 
-    def _exteraless_attach(self, plugin_id: str):
+    def _tokogram_attach(self, plugin_id: str):
         """Bind this instance to a plugin id. Called by extera_utils.plugin_loader."""
-        self._exteraless_plugin_id = plugin_id
+        self._tokogram_plugin_id = plugin_id
         self.id = plugin_id
-        self._exteraless_state("_exteraless_request_hooks", list)
-        self._exteraless_state("_exteraless_menu_callbacks", dict)
-        if "_exteraless_send_message_registered" not in self.__dict__:
-            self.__dict__["_exteraless_send_message_registered"] = False
-        stale = self.__dict__.get("_exteraless_stop_event")
+        self._tokogram_state("_tokogram_request_hooks", list)
+        self._tokogram_state("_tokogram_menu_callbacks", dict)
+        if "_tokogram_send_message_registered" not in self.__dict__:
+            self.__dict__["_tokogram_send_message_registered"] = False
+        stale = self.__dict__.get("_tokogram_stop_event")
         if stale is not None and stale.is_set():
-            self.__dict__.pop("_exteraless_stop_event", None)
+            self.__dict__.pop("_tokogram_stop_event", None)
         try:
             from extera_utils import lifecycle
-            self.__dict__["_exteraless_lifecycle"] = lifecycle.begin(plugin_id)
+            self.__dict__["_tokogram_lifecycle"] = lifecycle.begin(plugin_id)
         except Exception:
-            self.__dict__.pop("_exteraless_lifecycle", None)
+            self.__dict__.pop("_tokogram_lifecycle", None)
 
     @property
     def plugin_id(self) -> Optional[str]:
-        return self._exteraless_plugin_id
+        return self._tokogram_plugin_id
 
-    def _exteraless_bridge_available(self) -> bool:
-        return PythonBridge is not None and bool(self._exteraless_plugin_id)
+    def _tokogram_bridge_available(self) -> bool:
+        return PythonBridge is not None and bool(self._tokogram_plugin_id)
 
     # ---- logging ----
 
@@ -861,19 +861,19 @@ class BasePlugin:
         if custom is not None:
             return custom
         import log_utils
-        if self._exteraless_plugin_id:
-            return log_utils._plugin_logger(self._exteraless_plugin_id)
+        if self._tokogram_plugin_id:
+            return log_utils._plugin_logger(self._tokogram_plugin_id)
         return log_utils.get_logger(type(self).__name__)
 
     @logger.setter
     def logger(self, value):
         self.__dict__["_custom_logger"] = value
 
-    def _exteraless_scope(self):
-        scope = self.__dict__.get("_exteraless_lifecycle")
+    def _tokogram_scope(self):
+        scope = self.__dict__.get("_tokogram_lifecycle")
         if scope is not None:
             return scope
-        plugin_id = self._exteraless_plugin_id or self.__dict__.get("id")
+        plugin_id = self._tokogram_plugin_id or self.__dict__.get("id")
         if not plugin_id:
             return None
         try:
@@ -887,12 +887,12 @@ class BasePlugin:
         explicit = self.__dict__.get("stop_event")
         if explicit is not None:
             return explicit
-        scope = self._exteraless_scope()
+        scope = self._tokogram_scope()
         if scope is not None:
             return scope.stop_event
-        event = self.__dict__.get("_exteraless_stop_event")
+        event = self.__dict__.get("_tokogram_stop_event")
         if event is None:
-            event = self.__dict__.setdefault("_exteraless_stop_event", threading.Event())
+            event = self.__dict__.setdefault("_tokogram_stop_event", threading.Event())
         return event
 
     @stop_event.setter
@@ -905,9 +905,9 @@ class BasePlugin:
 
     def register_cleanup(self, cleanup):
         from extera_utils import lifecycle
-        scope = self.__dict__.get("_exteraless_lifecycle")
+        scope = self.__dict__.get("_tokogram_lifecycle")
         if scope is None:
-            scope = lifecycle.ensure(self._exteraless_plugin_id or type(self).__name__)
+            scope = lifecycle.ensure(self._tokogram_plugin_id or type(self).__name__)
         return scope.register_cleanup(cleanup)
 
     def log_exception(self, msg, exception=None):
@@ -916,35 +916,35 @@ class BasePlugin:
     def log(self, message=None, msg=None):
         """Write a message to the app's plugin log pipeline."""
         text = str(msg if message is None and msg is not None else message)
-        if self._exteraless_bridge_available():
+        if self._tokogram_bridge_available():
             try:
-                PythonBridge.log(self._exteraless_plugin_id, text)
+                PythonBridge.log(self._tokogram_plugin_id, text)
                 return
             except Exception:
                 pass  # fall through to stderr
-        print(f"[plugin:{self._exteraless_plugin_id or '?'}] {text}", file=sys.stderr)
+        print(f"[plugin:{self._tokogram_plugin_id or '?'}] {text}", file=sys.stderr)
 
     # ---- settings storage ----
 
-    def _exteraless_settings_cache(self):
-        cache = self.__dict__.get("_exteraless_settings_values")
+    def _tokogram_settings_cache(self):
+        cache = self.__dict__.get("_tokogram_settings_values")
         if cache is None:
             cache = {}
-            self.__dict__["_exteraless_settings_values"] = cache
+            self.__dict__["_tokogram_settings_values"] = cache
         return cache
 
-    def _exteraless_drop_settings_cache(self):
-        self.__dict__.pop("_exteraless_settings_values", None)
+    def _tokogram_drop_settings_cache(self):
+        self.__dict__.pop("_tokogram_settings_values", None)
 
     def get_setting(self, key: str, default=None):
-        if not self._exteraless_bridge_available():
+        if not self._tokogram_bridge_available():
             return default
-        cache = self._exteraless_settings_cache()
+        cache = self._tokogram_settings_cache()
         if key in cache:
             raw = cache[key]
         else:
             try:
-                raw = PythonBridge.getSetting(self._exteraless_plugin_id, key)
+                raw = PythonBridge.getSetting(self._tokogram_plugin_id, key)
             except Exception as e:
                 self.log(f"get_setting({key!r}) failed: {e}")
                 return default
@@ -961,22 +961,22 @@ class BasePlugin:
         return coerce_value(value, default)
 
     def set_setting(self, key: str, value, reload_settings: bool = False):
-        if not self._exteraless_bridge_available():
+        if not self._tokogram_bridge_available():
             return
         try:
             raw = json.dumps(value, ensure_ascii=False)
-            PythonBridge.setSetting(self._exteraless_plugin_id, key, raw, bool(reload_settings))
+            PythonBridge.setSetting(self._tokogram_plugin_id, key, raw, bool(reload_settings))
         except Exception as e:
-            self._exteraless_drop_settings_cache()
+            self._tokogram_drop_settings_cache()
             self.log(f"set_setting({key!r}) failed: {e}")
             return
-        self._exteraless_settings_cache()[key] = raw
+        self._tokogram_settings_cache()[key] = raw
 
     def export_settings(self) -> dict:
-        if not self._exteraless_bridge_available():
+        if not self._tokogram_bridge_available():
             return {}
         try:
-            raw = PythonBridge.exportSettings(self._exteraless_plugin_id)
+            raw = PythonBridge.exportSettings(self._tokogram_plugin_id)
             from plugin_settings import decode_values
             return decode_values(raw) if raw else {}
         except Exception as e:
@@ -984,11 +984,11 @@ class BasePlugin:
             return {}
 
     def import_settings(self, settings: dict, reload_settings: bool = True):
-        if not self._exteraless_bridge_available():
+        if not self._tokogram_bridge_available():
             return
         try:
             from plugin_settings import encode_values
-            PythonBridge.importSettings(self._exteraless_plugin_id,
+            PythonBridge.importSettings(self._tokogram_plugin_id,
                                         json.dumps(encode_values(settings), ensure_ascii=False),
                                         bool(reload_settings))
         except Exception as e:
@@ -999,13 +999,13 @@ class BasePlugin:
     def add_hook(self, name: str, match_substring: bool = False, priority: int = 0):
         """Register pre/post request hooks for a TL request name."""
         entry = (str(name), bool(match_substring), int(priority))
-        hooks = self._exteraless_state("_exteraless_request_hooks", list)
+        hooks = self._tokogram_state("_tokogram_request_hooks", list)
         if entry not in hooks:
             hooks.append(entry)
-        if not self._exteraless_bridge_available():
+        if not self._tokogram_bridge_available():
             return
         try:
-            PythonBridge.addRequestHook(self._exteraless_plugin_id, entry[0], entry[1], entry[2])
+            PythonBridge.addRequestHook(self._tokogram_plugin_id, entry[0], entry[1], entry[2])
         except Exception as e:
             self.log(f"add_hook({entry[0]!r}) failed: {e}")
 
@@ -1013,30 +1013,30 @@ class BasePlugin:
         """Снять хук, поставленный add_hook()/add_on_send_message_hook()."""
         key = str(name)
         if key == "on_send_message_hook":
-            self.__dict__["_exteraless_send_message_registered"] = False
-            if not self._exteraless_bridge_available():
+            self.__dict__["_tokogram_send_message_registered"] = False
+            if not self._tokogram_bridge_available():
                 return
             try:
-                PythonBridge.removeSendMessageHook(self._exteraless_plugin_id)
+                PythonBridge.removeSendMessageHook(self._tokogram_plugin_id)
             except Exception as e:
                 self.log(f"remove_hook({key!r}) failed: {e}")
             return
-        hooks = self._exteraless_state("_exteraless_request_hooks", list)
+        hooks = self._tokogram_state("_tokogram_request_hooks", list)
         hooks[:] = [entry for entry in hooks if entry[0] != key]
-        if not self._exteraless_bridge_available():
+        if not self._tokogram_bridge_available():
             return
         try:
-            PythonBridge.removeRequestHook(self._exteraless_plugin_id, key)
+            PythonBridge.removeRequestHook(self._tokogram_plugin_id, key)
         except Exception as e:
             self.log(f"remove_hook({key!r}) failed: {e}")
 
     def add_on_send_message_hook(self, priority: int = 0):
         """Register the outgoing-message hook (on_send_message_hook)."""
-        self.__dict__["_exteraless_send_message_registered"] = True
-        if not self._exteraless_bridge_available():
+        self.__dict__["_tokogram_send_message_registered"] = True
+        if not self._tokogram_bridge_available():
             return
         try:
-            PythonBridge.addSendMessageHook(self._exteraless_plugin_id, int(priority))
+            PythonBridge.addSendMessageHook(self._tokogram_plugin_id, int(priority))
         except Exception as e:
             self.log(f"add_on_send_message_hook() failed: {e}")
 
@@ -1061,17 +1061,17 @@ class BasePlugin:
             value = getattr(menu_item_data, key)
             if value is not None:
                 payload[key] = value
-        if self._exteraless_bridge_available():
+        if self._tokogram_bridge_available():
             try:
                 # 3-arg signature: Java stores the PyObject and calls it
                 # directly with a java.util.Map context on menu clicks.
                 meta_json = json.dumps(payload, ensure_ascii=False)
                 on_long_click = getattr(menu_item_data, "on_long_click", None)
                 if on_long_click is None:
-                    item_id = PythonBridge.addMenuItem(self._exteraless_plugin_id, meta_json,
+                    item_id = PythonBridge.addMenuItem(self._tokogram_plugin_id, meta_json,
                                                        menu_item_data.on_click)
                 else:
-                    item_id = PythonBridge.addMenuItem(self._exteraless_plugin_id, meta_json,
+                    item_id = PythonBridge.addMenuItem(self._tokogram_plugin_id, meta_json,
                                                        menu_item_data.on_click, on_long_click)
             except Exception as e:
                 self.log(f"add_menu_item({menu_item_data.text!r}) failed: {e}")
@@ -1080,25 +1080,25 @@ class BasePlugin:
             # Host fallback: deterministic local id so callbacks remain testable.
             item_id = menu_item_data.item_id or f"local_{abs(hash((menu_item_data.menu_type, menu_item_data.text))) & 0xFFFFFFFF:08x}"
         if menu_item_data.on_click is not None and item_id:
-            self._exteraless_state("_exteraless_menu_callbacks", dict)[item_id] = menu_item_data.on_click
+            self._tokogram_state("_tokogram_menu_callbacks", dict)[item_id] = menu_item_data.on_click
         return item_id
 
     def remove_menu_item(self, item_id: str) -> bool:
         if not item_id:
             return False
-        known = self._exteraless_state("_exteraless_menu_callbacks", dict).pop(item_id, None) is not None
-        if not self._exteraless_bridge_available():
+        known = self._tokogram_state("_tokogram_menu_callbacks", dict).pop(item_id, None) is not None
+        if not self._tokogram_bridge_available():
             return known
         try:
-            result = PythonBridge.removeMenuItem(self._exteraless_plugin_id, item_id)
+            result = PythonBridge.removeMenuItem(self._tokogram_plugin_id, item_id)
         except Exception as e:
             self.log(f"remove_menu_item({item_id!r}) failed: {e}")
             return False
         return True if result is None else bool(result)
 
-    def _exteraless_dispatch_menu_click(self, item_id: str, context):
+    def _tokogram_dispatch_menu_click(self, item_id: str, context):
         """Called by the loader when the user taps a plugin menu item."""
-        callback = self._exteraless_state("_exteraless_menu_callbacks", dict).get(item_id)
+        callback = self._tokogram_state("_tokogram_menu_callbacks", dict).get(item_id)
         if callback is None:
             self.log(f"no menu callback registered for item {item_id!r}")
             return
@@ -1112,7 +1112,7 @@ class BasePlugin:
             raise ValueError("You must provide a file info (instance of FilesController.FileInfo)")
         secret = file_utils.FilesController.register(file_info)
         ext = str(file_info.ext).lstrip(".").lower()
-        self._exteraless_state("_exteraless_file_hooks", list).append((ext, secret))
+        self._tokogram_state("_tokogram_file_hooks", list).append((ext, secret))
         return secret
 
     def remove_file_hook(self, ext, secret=None):
@@ -1121,7 +1121,7 @@ class BasePlugin:
         if not ext:
             raise ValueError("You must provide a file extension for unregister")
         ext = str(ext).lstrip(".").lower()
-        tracked = self._exteraless_state("_exteraless_file_hooks", list)
+        tracked = self._tokogram_state("_tokogram_file_hooks", list)
         if secret is None:
             secret = next((s for e, s in tracked if e == ext), None)
             if secret is None:
@@ -1142,7 +1142,7 @@ class BasePlugin:
             handle = intents.IntentsManager.new_global_after_handler(info)
         else:
             handle = intents.IntentsManager.new_global_before_handler(info)
-        self._exteraless_state("_exteraless_intent_hooks", list).append(handle)
+        self._tokogram_state("_tokogram_intent_hooks", list).append(handle)
         return handle
 
     def remove_intent_hook(self, handler_id):
@@ -1151,7 +1151,7 @@ class BasePlugin:
         if not handler_id:
             raise ValueError("You must provide a handler (IntentsManager.HandlerHandle or its id)")
         key = str(getattr(handler_id, "handler_id", handler_id))
-        tracked = self._exteraless_state("_exteraless_intent_hooks", list)
+        tracked = self._tokogram_state("_tokogram_intent_hooks", list)
         try:
             intents.IntentsManager.unhandle(key)
         finally:
@@ -1167,7 +1167,7 @@ class BasePlugin:
         (falling back to the UI-selected account outside hooks);
         ``self.client(account)`` returns an AccountClient bound to *account*.
         """
-        override = self.__dict__.get("_exteraless_client_override", _NO_CLIENT_OVERRIDE)
+        override = self.__dict__.get("_tokogram_client_override", _NO_CLIENT_OVERRIDE)
         if override is not _NO_CLIENT_OVERRIDE:
             return override
         import client_utils
@@ -1175,15 +1175,15 @@ class BasePlugin:
 
     @client.setter
     def client(self, value):
-        self.__dict__["_exteraless_client_override"] = value
+        self.__dict__["_tokogram_client_override"] = value
 
     @client.deleter
     def client(self):
-        self.__dict__.pop("_exteraless_client_override", None)
+        self.__dict__.pop("_tokogram_client_override", None)
 
     # ---- Xposed-style method hooking ----
 
-    def _exteraless_build_method_handler(self, handler, before=None, after=None):
+    def _tokogram_build_method_handler(self, handler, before=None, after=None):
         """Normalize the handler argument to a Java hook-protocol object."""
         if isinstance(handler, (MethodHook, MethodReplacement)):
             return handler
@@ -1207,38 +1207,38 @@ class BasePlugin:
             wrapper.after_hooked_method = after
         return wrapper
 
-    def _exteraless_build_filters_json(self, handler_obj, filters, before_filters, after_filters) -> str:
+    def _tokogram_build_filters_json(self, handler_obj, filters, before_filters, after_filters) -> str:
         declared = _handler_declared_filters(handler_obj)
         before = [*declared["before"], *(filters or ()), *(before_filters or ())]
         after = [*declared["after"], *(after_filters or ())]
         return _serialize_hook_filters(before, after)
 
-    def _exteraless_track_unhook_ids(self, ids) -> None:
-        tracked = self._exteraless_state("_exteraless_method_hook_ids", list)
+    def _tokogram_track_unhook_ids(self, ids) -> None:
+        tracked = self._tokogram_state("_tokogram_method_hook_ids", list)
         for unhook_id in ids:
             if unhook_id is not None:
                 tracked.append(str(unhook_id))
 
-    def _exteraless_hook_all(self, kind: str, clazz, method_name, handler_obj, priority, filters_json):
+    def _tokogram_hook_all(self, kind: str, clazz, method_name, handler_obj, priority, filters_json):
         """Shared tail for hook_all_methods/hook_all_constructors."""
-        if PluginServices is None or not self._exteraless_plugin_id:
+        if PluginServices is None or not self._tokogram_plugin_id:
             self.log(f"{kind} requires the Android runtime")
             return UnhookIdList((), self)
         try:
-            raw = PluginServices.hookAllMethods(self._exteraless_plugin_id, clazz, method_name,
+            raw = PluginServices.hookAllMethods(self._tokogram_plugin_id, clazz, method_name,
                                                 handler_obj, int(priority), filters_json) \
                 if kind == "methods" else \
-                PluginServices.hookAllConstructors(self._exteraless_plugin_id, clazz, handler_obj,
+                PluginServices.hookAllConstructors(self._tokogram_plugin_id, clazz, handler_obj,
                                                    int(priority), filters_json)
             ids = [str(x) for x in (json.loads(raw) if raw else [])]
         except Exception as e:
             self.log(f"hook_all_{kind}({method_name or clazz!r}) failed: {e}")
             return UnhookIdList((), self)
-        self._exteraless_track_unhook_ids(ids)
+        self._tokogram_track_unhook_ids(ids)
         return UnhookIdList(ids, self)
 
     @staticmethod
-    def _exteraless_resolve_class(clazz):
+    def _tokogram_resolve_class(clazz):
         """Accept a jclass/java.lang.Class or a dotted class name."""
         if isinstance(clazz, str):
             from hook_utils import find_class
@@ -1268,12 +1268,12 @@ class BasePlugin:
         if method is None:
             raise TypeError("hook_method() requires a method or constructor")
         priority = 50 if priority is None else priority
-        handler_obj = self._exteraless_build_method_handler(handler, before=before, after=after)
-        filters_json = self._exteraless_build_filters_json(handler_obj, filters,
+        handler_obj = self._tokogram_build_method_handler(handler, before=before, after=after)
+        filters_json = self._tokogram_build_filters_json(handler_obj, filters,
                                                 before_filters, after_filters)
 
         if isinstance(method, (tuple, list)) and len(method) == 2:
-            clazz = self._exteraless_resolve_class(method[0])
+            clazz = self._tokogram_resolve_class(method[0])
             name = str(method[1])
             from hook_utils import _as_class
             matches = [m for m in _as_class(clazz).getDeclaredMethods()
@@ -1282,7 +1282,7 @@ class BasePlugin:
                 self.log(f"hook_method: no declared method {name!r} on {clazz}")
                 return None
             if len(matches) > 1:
-                return self._exteraless_hook_all("methods", clazz, name, handler_obj,
+                return self._tokogram_hook_all("methods", clazz, name, handler_obj,
                                       priority, filters_json)
             member = matches[0]
             try:
@@ -1292,11 +1292,11 @@ class BasePlugin:
         else:
             member = method
 
-        if PluginServices is None or not self._exteraless_plugin_id:
+        if PluginServices is None or not self._tokogram_plugin_id:
             self.log("hook_method requires the Android runtime")
             return None
         try:
-            unhook_id = PluginServices.hookMethod(self._exteraless_plugin_id, member, handler_obj,
+            unhook_id = PluginServices.hookMethod(self._tokogram_plugin_id, member, handler_obj,
                                                   int(priority), filters_json)
         except Exception as e:
             self.log(f"hook_method({member!r}) failed: {e}")
@@ -1304,7 +1304,7 @@ class BasePlugin:
         if unhook_id is None:
             return None
         unhook_id = str(unhook_id)
-        self._exteraless_track_unhook_ids((unhook_id,))
+        self._tokogram_track_unhook_ids((unhook_id,))
         return UnhookId(unhook_id, self)
 
     def hook_all_methods(self, clazz=None, method_name=None, handler=None, priority: Optional[int] = 50,
@@ -1319,10 +1319,10 @@ class BasePlugin:
         if method_name is None:
             raise TypeError("method_name cannot be None")
         priority = 50 if priority is None else priority
-        handler_obj = self._exteraless_build_method_handler(handler, before=before, after=after)
-        filters_json = self._exteraless_build_filters_json(handler_obj, filters,
+        handler_obj = self._tokogram_build_method_handler(handler, before=before, after=after)
+        filters_json = self._tokogram_build_filters_json(handler_obj, filters,
                                                 before_filters, after_filters)
-        return self._exteraless_hook_all("methods", self._exteraless_resolve_class(clazz), str(method_name),
+        return self._tokogram_hook_all("methods", self._tokogram_resolve_class(clazz), str(method_name),
                               handler_obj, priority, filters_json)
 
     def hook_all_constructors(self, clazz=None, handler=None, priority: Optional[int] = 50,
@@ -1335,10 +1335,10 @@ class BasePlugin:
         if clazz is None:
             raise TypeError("hook_all_constructors() requires a class")
         priority = 50 if priority is None else priority
-        handler_obj = self._exteraless_build_method_handler(handler, before=before, after=after)
-        filters_json = self._exteraless_build_filters_json(handler_obj, filters,
+        handler_obj = self._tokogram_build_method_handler(handler, before=before, after=after)
+        filters_json = self._tokogram_build_filters_json(handler_obj, filters,
                                                 before_filters, after_filters)
-        return self._exteraless_hook_all("constructors", self._exteraless_resolve_class(clazz), None,
+        return self._tokogram_hook_all("constructors", self._tokogram_resolve_class(clazz), None,
                               handler_obj, priority, filters_json)
 
     def unhook_method(self, unhook=None, unhook_obj=None):
@@ -1347,7 +1347,7 @@ class BasePlugin:
         if unhook_obj is None:
             return
         ids = [unhook_obj] if isinstance(unhook_obj, str) else list(unhook_obj)
-        tracked = self._exteraless_state("_exteraless_method_hook_ids", list)
+        tracked = self._tokogram_state("_tokogram_method_hook_ids", list)
         for unhook_id in ids:
             if unhook_id is None:
                 continue
@@ -1365,30 +1365,30 @@ class BasePlugin:
 
     def hook_call_site(self, in_method=None, callee=None, callback=None, occurrence: int = -1,
                        priority: Optional[int] = None):
-        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._exteraless_plugin_id)
+        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._tokogram_plugin_id)
 
     def hook_field_read(self, in_method=None, field=None, callback=None, occurrence: int = -1,
                         priority: Optional[int] = None):
-        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._exteraless_plugin_id)
+        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._tokogram_plugin_id)
 
     def hook_field_write(self, in_method=None, field=None, callback=None, occurrence: int = -1,
                          priority: Optional[int] = None):
-        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._exteraless_plugin_id)
+        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._tokogram_plugin_id)
 
     def hook_string_constant(self, in_method=None, text=None, callback=None, occurrence: int = -1,
                              priority: Optional[int] = None):
-        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._exteraless_plugin_id)
+        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._tokogram_plugin_id)
 
     def hook_return_value(self, in_method=None, callback=None, occurrence: int = -1,
                           priority: Optional[int] = None):
-        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._exteraless_plugin_id)
+        raise PluginError(_PARTIAL_HOOKS_UNSUPPORTED, self._tokogram_plugin_id)
 
     def unhook_partial(self, handle):
         return None
 
     # ---- resource cleanup (driven by the loader on unload) ----
 
-    def _exteraless_cleanup_resources(self):
+    def _tokogram_cleanup_resources(self):
         """Best-effort release of SDK resources registered by this plugin.
 
         Called by extera_utils.plugin_loader on unload, after the user's
@@ -1397,41 +1397,41 @@ class BasePlugin:
         """
         try:
             from extera_utils import lifecycle
-            lifecycle.stop(self._exteraless_plugin_id or type(self).__name__)
+            lifecycle.stop(self._tokogram_plugin_id or type(self).__name__)
         except Exception:
             pass
-        scope = self.__dict__.get("_exteraless_lifecycle")
+        scope = self.__dict__.get("_tokogram_lifecycle")
         if scope is not None:
             try:
                 scope.close()
             except Exception:
                 pass
-        lazy_event = self.__dict__.get("_exteraless_stop_event")
+        lazy_event = self.__dict__.get("_tokogram_stop_event")
         if lazy_event is not None:
             lazy_event.set()
-        self._exteraless_release_tracked_hooks()
+        self._tokogram_release_tracked_hooks()
         try:
             import log_utils
-            log_utils._reset_plugin_logger(self._exteraless_plugin_id or type(self).__name__)
+            log_utils._reset_plugin_logger(self._tokogram_plugin_id or type(self).__name__)
         except Exception:
             pass
         if PluginServices is not None:
-            for unhook_id in list(self._exteraless_state("_exteraless_method_hook_ids", list)):
+            for unhook_id in list(self._tokogram_state("_tokogram_method_hook_ids", list)):
                 try:
                     PluginServices.unhook(str(unhook_id))
                 except Exception:
                     pass
-        self.__dict__["_exteraless_method_hook_ids"] = []
+        self.__dict__["_tokogram_method_hook_ids"] = []
         for module_name, cleanup in (("file_utils", "_unregister_all_for_plugin"),
                                      ("intents", "_unhandle_all_for_plugin")):
             try:
                 module = __import__(module_name)
-                getattr(module, cleanup)(self._exteraless_plugin_id)
+                getattr(module, cleanup)(self._tokogram_plugin_id)
             except Exception:
                 pass
 
-    def _exteraless_release_tracked_hooks(self):
-        file_hooks = self.__dict__.pop("_exteraless_file_hooks", None) or ()
+    def _tokogram_release_tracked_hooks(self):
+        file_hooks = self.__dict__.pop("_tokogram_file_hooks", None) or ()
         if file_hooks:
             try:
                 import file_utils
@@ -1442,7 +1442,7 @@ class BasePlugin:
                         pass
             except Exception:
                 pass
-        intent_hooks = self.__dict__.pop("_exteraless_intent_hooks", None) or ()
+        intent_hooks = self.__dict__.pop("_tokogram_intent_hooks", None) or ()
         if intent_hooks:
             try:
                 import intents

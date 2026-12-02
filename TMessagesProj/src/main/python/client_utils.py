@@ -1,4 +1,4 @@
-"""Telegram client helpers: queues, requests, controllers, sending — exteraless plugin SDK.
+"""Telegram client helpers: queues, requests, controllers, sending — tokogram plugin SDK.
 
 All Java interop is lazy; importing this module on a host interpreter is
 safe, calling into it requires the Android runtime.
@@ -69,7 +69,7 @@ def _log(message):
         from android_utils import log
         log(message)
     except Exception:
-        print(f"[exteraless:client_utils] {message}", file=sys.stderr)
+        print(f"[tokogram:client_utils] {message}", file=sys.stderr)
 
 
 def _require(perm: str, what: str, detail=None):
@@ -335,7 +335,7 @@ class RequestCallback(_request_delegate_base()):
     target the account the request was sent on.
     """
 
-    _exteraless_request_delegate = True
+    _tokogram_request_delegate = True
 
     def __init__(self, fn, account=None):
         super().__init__()
@@ -343,11 +343,11 @@ class RequestCallback(_request_delegate_base()):
         self._account = _resolve_account(account, "RequestCallback")
 
     @property
-    def _exteraless_fn(self):
+    def _tokogram_fn(self):
         return self._fn
 
     @property
-    def _exteraless_account(self):
+    def _tokogram_account(self):
         return self._account
 
     def run(self, response, error):
@@ -361,7 +361,7 @@ class RequestCallback(_request_delegate_base()):
 
 def _is_request_delegate(fn) -> bool:
     """True when *fn* is already a Java RequestDelegate rather than a callable."""
-    if getattr(fn, "_exteraless_request_delegate", False):
+    if getattr(fn, "_tokogram_request_delegate", False):
         return True
     # A dynamic_proxy instance exposes run() but is not callable itself;
     # every plain Python callback is callable. That is the discriminator.
@@ -400,7 +400,7 @@ def send_request(request, fn, account=None) -> int:
 
 def _plugin_services():
     try:
-        from app.exteraless.plugins import PluginServices
+        from app.tokogram.plugins import PluginServices
         return PluginServices
     except Exception:
         return None
@@ -908,7 +908,7 @@ def send_audio(peer=None, file_path=None, caption="", parse_mode=None,
 
 
 def _media_services():
-    from app.exteraless.plugins import PluginMediaServices
+    from app.tokogram.plugins import PluginMediaServices
     return PluginMediaServices
 
 
@@ -1253,9 +1253,9 @@ _observer_lock = threading.RLock()
 
 
 def _observer_handles(delegate):
-    handles = delegate.__dict__.get("_exteraless_observers")
+    handles = delegate.__dict__.get("_tokogram_observers")
     if handles is None:
-        handles = delegate.__dict__.setdefault("_exteraless_observers", {})
+        handles = delegate.__dict__.setdefault("_tokogram_observers", {})
     return handles
 
 

@@ -20,16 +20,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import app.exteraless.OpenExteraConfig;
-import app.exteraless.appearance.AppearanceConfig;
-import app.exteraless.chats.ChatsConfig;
-import app.exteraless.drawer.MainMenuItem;
-import app.exteraless.drawer.MainMenuLayout;
-import app.exteraless.general.GeneralConfig;
-import app.exteraless.icons.BaseIconPacks;
-import app.exteraless.icons.IconPacksConfig;
-import app.exteraless.plugins.Plugin;
-import app.exteraless.utils.UtilsConfig;
+import app.tokogram.OpenExteraConfig;
+import app.tokogram.appearance.AppearanceConfig;
+import app.tokogram.chats.ChatsConfig;
+import app.tokogram.drawer.MainMenuItem;
+import app.tokogram.drawer.MainMenuLayout;
+import app.tokogram.general.GeneralConfig;
+import app.tokogram.icons.BaseIconPacks;
+import app.tokogram.icons.IconPacksConfig;
+import app.tokogram.plugins.Plugin;
+import app.tokogram.utils.UtilsConfig;
 
 import tw.nekomimi.nekogram.NekoConfig;
 import xyz.nextalone.nagram.NaConfig;
@@ -100,8 +100,8 @@ public final class ExteraConfig {
         return GSON;
     }
 
-    private static app.exteraless.plugins.PluginsController plugins() {
-        return app.exteraless.plugins.PluginsController.getInstance();
+    private static app.tokogram.plugins.PluginsController plugins() {
+        return app.tokogram.plugins.PluginsController.getInstance();
     }
 
     private static void ensureLoaded() {

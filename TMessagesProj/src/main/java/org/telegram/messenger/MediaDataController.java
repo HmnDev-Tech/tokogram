@@ -120,7 +120,7 @@ import tw.nekomimi.nekogram.helpers.EntitiesHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
 import xyz.nextalone.nagram.NaConfig;
 
-import app.exteraless.chats.LinkedCustomEmoji;
+import app.tokogram.chats.LinkedCustomEmoji;
 
 @SuppressWarnings("unchecked")
 public class MediaDataController extends BaseController {
@@ -5365,7 +5365,7 @@ public class MediaDataController extends BaseController {
                     if (SharedConfig.directShare) {
                         builder.setCategories(category);
                     }
-                    builder.setIcon(app.exteraless.chats.ShortcutIcons.createAvatarIcon(bitmap, user, chat));
+                    builder.setIcon(app.tokogram.chats.ShortcutIcons.createAvatarIcon(bitmap, user, chat));
 
                     if (recreateShortcuts) {
                         ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, builder.build());
@@ -5968,7 +5968,7 @@ public class MediaDataController extends BaseController {
                         .setShortLabel(name)
                         .setIntent(shortcutIntent);
 
-                pinShortcutInfo.setIcon(app.exteraless.chats.ShortcutIcons.createAvatarIcon(bitmap, user, chat));
+                pinShortcutInfo.setIcon(app.tokogram.chats.ShortcutIcons.createAvatarIcon(bitmap, user, chat));
 
                 PendingIntent callbackIntent = null;
                 if (callback != null) {

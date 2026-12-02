@@ -97,7 +97,7 @@ def test_add_menu_item_passes_long_click_only_when_present(env, monkeypatch):
 
     monkeypatch.setattr(env.base, 'PythonBridge', types.SimpleNamespace(addMenuItem=add_menu_item))
     plugin = env.base.BasePlugin()
-    plugin._exteraless_attach('menu_plugin')
+    plugin._tokogram_attach('menu_plugin')
     click = lambda ctx: None
     long_click = lambda ctx: None
     assert plugin.add_menu_item(env.base.MenuItemData('MAIN_MENU', 'A', click)) == 'item_1'
@@ -540,8 +540,8 @@ def test_click_listeners_do_not_pin_closures(env):
 
         click = env.android.OnClickListener(on_click)
         long_click = env.android.OnLongClickListener(lambda view: calls.append(('long', view)))
-        assert isinstance(click._exteraless_fn, lifecycle.ManagedCallback)
-        assert click._exteraless_fn.scope is scope
+        assert isinstance(click._tokogram_fn, lifecycle.ManagedCallback)
+        assert click._tokogram_fn.scope is scope
         assert scope._callbacks == {}
         click.onClick('v')
         assert long_click.onLongClick('w') is True
@@ -622,6 +622,6 @@ def test_start_observing_is_cleaned_up_on_unload(env, monkeypatch):
         del events[:]
         lifecycle.stop(_SCOPE_ID)
         assert sorted(events) == [('remove', 1, 5), ('remove', 2, 6)]
-        assert delegate.__dict__['_exteraless_observers'] == {}
+        assert delegate.__dict__['_tokogram_observers'] == {}
     finally:
         lifecycle.stop(_SCOPE_ID)

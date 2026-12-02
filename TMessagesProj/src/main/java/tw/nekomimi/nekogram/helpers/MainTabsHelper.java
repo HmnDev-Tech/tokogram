@@ -1,7 +1,7 @@
 package tw.nekomimi.nekogram.helpers;
 
-import app.exteraless.appearance.AppearanceConfig;
-import app.exteraless.appearance.MainTabsUiHelper;
+import app.tokogram.appearance.AppearanceConfig;
+import app.tokogram.appearance.MainTabsUiHelper;
 
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.MainTabsActivity;

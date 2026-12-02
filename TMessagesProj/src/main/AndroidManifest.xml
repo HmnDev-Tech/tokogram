@@ -117,13 +117,13 @@
         android:restoreAnyVersion="true"
         android:backupAgent=".BackupAgent"
         android:hardwareAccelerated="true"
-        android:icon="@mipmap/ic_launcher_exteraless"
+        android:icon="@mipmap/ic_tokogram_tokogram"
         android:label="@string/NagramX"
         android:largeHeap="true"
         android:theme="@style/Theme.TMessages.Start"
         android:manageSpaceActivity="org.telegram.ui.ExternalActionActivity"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:roundIcon="@mipmap/ic_launcher_exteraless_round"
+        android:roundIcon="@mipmap/ic_tokogram_tokogram_round"
         android:supportsRtl="false"
         android:requestLegacyExternalStorage="true"
         android:hasFragileUserData="true"
@@ -141,10 +141,10 @@
              на рабочем столе появлялась синяя иконка апстрима. -->
         <activity-alias
             android:enabled="true"
-            android:name="org.telegram.messenger.ExteralessIcon"
+            android:name="org.telegram.messenger.TokogramIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_exteraless"
-            android:roundIcon="@mipmap/ic_launcher_exteraless_round"
+            android:icon="@mipmap/ic_tokogram_tokogram"
+            android:roundIcon="@mipmap/ic_tokogram_tokogram_round"
             android:exported="true">
 
             <intent-filter>
@@ -159,8 +159,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.BlueprintIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_blueprint"
-            android:roundIcon="@mipmap/ic_launcher_blueprint_round"
+            android:icon="@mipmap/ic_tokogram_blueprint"
+            android:roundIcon="@mipmap/ic_tokogram_blueprint_round"
             android:exported="true">
 
             <intent-filter>
@@ -175,8 +175,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.RedIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_red"
-            android:roundIcon="@mipmap/ic_launcher_red_round"
+            android:icon="@mipmap/ic_tokogram_red"
+            android:roundIcon="@mipmap/ic_tokogram_red_round"
             android:exported="true">
 
             <intent-filter>
@@ -191,8 +191,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.NyaIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_nya"
-            android:roundIcon="@mipmap/ic_launcher_nya_round"
+            android:icon="@mipmap/ic_tokogram_nya"
+            android:roundIcon="@mipmap/ic_tokogram_nya_round"
             android:exported="true">
 
             <intent-filter>
@@ -207,8 +207,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.AyuIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_ayu"
-            android:roundIcon="@mipmap/ic_launcher_ayu_round"
+            android:icon="@mipmap/ic_tokogram_ayu"
+            android:roundIcon="@mipmap/ic_tokogram_ayu_round"
             android:exported="true">
 
             <intent-filter>
@@ -223,8 +223,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.QuackIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_quack"
-            android:roundIcon="@mipmap/ic_launcher_quack_round"
+            android:icon="@mipmap/ic_tokogram_quack"
+            android:roundIcon="@mipmap/ic_tokogram_quack_round"
             android:exported="true">
 
             <intent-filter>
@@ -239,8 +239,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.GoIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_go"
-            android:roundIcon="@mipmap/ic_launcher_go_round"
+            android:icon="@mipmap/ic_tokogram_go"
+            android:roundIcon="@mipmap/ic_tokogram_go_round"
             android:exported="true">
 
             <intent-filter>
@@ -255,8 +255,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.HandIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_hand"
-            android:roundIcon="@mipmap/ic_launcher_hand_round"
+            android:icon="@mipmap/ic_tokogram_hand"
+            android:roundIcon="@mipmap/ic_tokogram_hand_round"
             android:exported="true">
 
             <intent-filter>
@@ -271,8 +271,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.MonoIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_mono"
-            android:roundIcon="@mipmap/ic_launcher_mono_round"
+            android:icon="@mipmap/ic_tokogram_mono"
+            android:roundIcon="@mipmap/ic_tokogram_mono_round"
             android:exported="true">
 
             <intent-filter>
@@ -287,8 +287,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.NothingIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_nothing"
-            android:roundIcon="@mipmap/ic_launcher_nothing_round"
+            android:icon="@mipmap/ic_tokogram_nothing"
+            android:roundIcon="@mipmap/ic_tokogram_nothing_round"
             android:exported="true">
 
             <intent-filter>
@@ -303,8 +303,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.PlusIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_plus"
-            android:roundIcon="@mipmap/ic_launcher_plus_round"
+            android:icon="@mipmap/ic_tokogram_plus"
+            android:roundIcon="@mipmap/ic_tokogram_plus_round"
             android:exported="true">
 
             <intent-filter>
@@ -328,8 +328,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.TelegramIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/ic_launcher_dr"
-            android:roundIcon="@mipmap/ic_launcher_dr_round"
+            android:icon="@mipmap/ic_tokogram_telegram"
+            android:roundIcon="@mipmap/ic_tokogram_telegram_round"
             android:exported="true">
 
             <intent-filter>
@@ -344,8 +344,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.VintageIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/icon_6_launcher"
-            android:roundIcon="@mipmap/icon_6_launcher_round"
+            android:icon="@mipmap/ic_tokogram_vintage"
+            android:roundIcon="@mipmap/ic_tokogram_vintage_round"
             android:exported="true">
 
             <intent-filter>
@@ -360,8 +360,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.AquaIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/icon_4_launcher"
-            android:roundIcon="@mipmap/icon_4_launcher_round"
+            android:icon="@mipmap/ic_tokogram_aqua"
+            android:roundIcon="@mipmap/ic_tokogram_aqua_round"
             android:exported="true">
 
             <intent-filter>
@@ -376,8 +376,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.PremiumIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/icon_3_launcher"
-            android:roundIcon="@mipmap/icon_3_launcher_round"
+            android:icon="@mipmap/ic_tokogram_premium"
+            android:roundIcon="@mipmap/ic_tokogram_premium_round"
             android:exported="true">
 
             <intent-filter>
@@ -392,8 +392,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.TurboIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/icon_5_launcher"
-            android:roundIcon="@mipmap/icon_5_launcher_round"
+            android:icon="@mipmap/ic_tokogram_turbo"
+            android:roundIcon="@mipmap/ic_tokogram_turbo_round"
             android:exported="true">
 
             <intent-filter>
@@ -408,8 +408,8 @@
             android:enabled="false"
             android:name="org.telegram.messenger.NoxIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
-            android:icon="@mipmap/icon_2_launcher"
-            android:roundIcon="@mipmap/icon_2_launcher_round"
+            android:icon="@mipmap/ic_tokogram_nox"
+            android:roundIcon="@mipmap/ic_tokogram_nox_round"
             android:exported="true">
 
             <intent-filter>
@@ -471,9 +471,9 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
-                <data android:mimeType="vnd.android.cursor.item/vnd.com.exteraless.app.android.profile"/>
+                <data android:mimeType="vnd.android.cursor.item/vnd.io.tokogram.android.profile"/>
             </intent-filter>
-            <!-- exteraless plugins: файл плагина, открытый из чата, файлового
+            <!-- tokogram plugins: файл плагина, открытый из чата, файлового
                  менеджера или «Поделиться». Без этого фильтра система показывает
                  обычный выбор приложения, а установить плагин негде. -->
             <intent-filter>
@@ -503,25 +503,25 @@
                 <data android:host="www.keepassdx.com" android:scheme="http" />
                 <data android:host="www.keepassdx.com" android:scheme="https" />
             </intent-filter>
-            <intent-filter android:icon="@mipmap/ic_launcher_exteraless" android:roundIcon="@mipmap/ic_launcher_exteraless_round" android:priority="1">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round" android:priority="1">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tonsite" />
             </intent-filter>
-            <intent-filter android:icon="@mipmap/ic_launcher_exteraless" android:roundIcon="@mipmap/ic_launcher_exteraless_round" android:priority="1">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round" android:priority="1">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="tg" />
             </intent-filter>
-            <intent-filter android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:priority="1">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round" android:priority="1">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ton" android:host="transfer" android:pathPrefix="/" />
             </intent-filter>
-            <intent-filter android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:priority="1">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round" android:priority="1">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -546,12 +546,12 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
-                <data android:mimeType="vnd.android.cursor.item/vnd.com.exteraless.app.android.call"/>
-                <data android:mimeType="vnd.android.cursor.item/vnd.com.exteraless.app.android.call.video"/>
+                <data android:mimeType="vnd.android.cursor.item/vnd.io.tokogram.android.call"/>
+                <data android:mimeType="vnd.android.cursor.item/vnd.io.tokogram.android.call.video"/>
             </intent-filter>
         </activity-alias>
         <activity
-            android:name="app.exteraless.shortcuts.QuickToggleActivity"
+            android:name="app.tokogram.shortcuts.QuickToggleActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -584,7 +584,7 @@
             android:stateNotNeeded="true"
             android:theme="@style/Theme.TMessages.Transparent"
             android:exported="true">
-            <intent-filter android:icon="@mipmap/ic_launcher_exteraless" android:roundIcon="@mipmap/ic_launcher_exteraless_round" android:priority="1">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round" android:priority="1">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -597,7 +597,7 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustPan"
             android:exported="true">
-            <intent-filter android:icon="@mipmap/ic_launcher_exteraless" android:roundIcon="@mipmap/ic_launcher_exteraless_round">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round">
                 <action android:name="org.telegram.passport.AUTHORIZE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
@@ -608,7 +608,7 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustPan"
             android:exported="true">
-            <intent-filter android:icon="@mipmap/ic_launcher_exteraless" android:roundIcon="@mipmap/ic_launcher_exteraless_round">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round">
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
@@ -618,7 +618,7 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustPan"
             android:exported="true">
-            <intent-filter android:icon="@mipmap/ic_launcher_exteraless" android:roundIcon="@mipmap/ic_launcher_exteraless_round">
+            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round">
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
@@ -627,7 +627,7 @@
 <!--            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"-->
 <!--            android:hardwareAccelerated="true"-->
 <!--            android:windowSoftInputMode="adjustPan">-->
-<!--            <intent-filter android:icon="@mipmap/ic_launcher_exteraless" android:roundIcon="@mipmap/ic_launcher_exteraless_round">-->
+<!--            <intent-filter android:icon="@mipmap/ic_tokogram_tokogram" android:roundIcon="@mipmap/ic_tokogram_tokogram_round">-->
 <!--                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>-->
 <!--            </intent-filter>-->
 <!--        </activity>-->
@@ -976,7 +976,7 @@
 
         <provider
             android:authorities="${applicationId}.icon_pack_provider"
-            android:name="app.exteraless.icons.IconPackProvider"
+            android:name="app.tokogram.icons.IconPackProvider"
             android:exported="false"
             android:grantUriPermissions="true"/>
 

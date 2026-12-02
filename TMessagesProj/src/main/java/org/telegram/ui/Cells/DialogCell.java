@@ -152,6 +152,7 @@ import java.util.TimeZone;
 import me.vkryl.android.animator.BoolAnimator;
 import java.util.HashSet;
 
+import app.tokogram.appearance.AppearanceConfig;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.filters.AyuFilter;
 import tw.nekomimi.nekogram.filters.ReactionFilter;
@@ -807,7 +808,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      * Перенесено из exteraGram 12.9.0 (DialogCell.addSenderAvatar).
      */
     private CharSequence addSenderAvatar(CharSequence name, MessageObject messageObject) {
-        if (!app.exteraless.appearance.AppearanceConfig.senderMiniAvatars() || messageObject == null || TextUtils.isEmpty(name)) {
+        if (!app.tokogram.appearance.AppearanceConfig.senderMiniAvatars() || messageObject == null || TextUtils.isEmpty(name)) {
             return name;
         }
         long fromId = messageObject.getFromChatId();
@@ -1759,7 +1760,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         if (draftMessage != null) {
                             MediaDataController.addTextStyleRuns(draftMessage, messSpan, TextStyleSpan.FLAG_STYLE_SPOILER | TextStyleSpan.FLAG_STYLE_STRIKE);
                             if (draftMessage != null && draftMessage.entities != null) {
-                                app.exteraless.chats.LinkedCustomEmoji.parse(draftMessage.message, draftMessage.entities);
+                                app.tokogram.chats.LinkedCustomEmoji.parse(draftMessage.message, draftMessage.entities);
                                 MediaDataController.addAnimatedEmojiSpans(draftMessage.entities, messSpan, currentMessagePaint == null ? null : currentMessagePaint.getFontMetricsInt());
                             }
                         } else if (draftVoice) {
@@ -2392,8 +2393,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         int timeWidth;
         if (drawTime) {
             final TextPaint tp = getTimeTextPaint();
-            timeWidth = (int) Math.ceil(tp.measureText(timeString));
-            timeLayout = new StaticLayout(timeString, tp, timeWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+            CharSequence visibleTime = !isDialogCell || AppearanceConfig.showDialogTimestamps.Bool() ? timeString : "";
+            timeWidth = (int) Math.ceil(tp.measureText(visibleTime, 0, visibleTime.length()));
+            timeLayout = new StaticLayout(visibleTime, tp, Math.max(1, timeWidth),
+                    Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
             timeWidth += dp(getIsPinned() ? 24 : 0);
             if (!LocaleController.isRTL) {
                 timeLeft = getMeasuredWidth() - dp(15) - timeWidth;
@@ -3921,12 +3924,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             if (drawMonoforumAvatar) {
                 avatarRadius = 1;
             } else if (drawCommunityAvatar) {
-                avatarRadius = app.exteraless.appearance.AppearanceConfig.getAvatarCorners(avatarSize, app.exteraless.appearance.AppearanceConfig.CORNER_TYPE_COMMUNITY);
+                avatarRadius = app.tokogram.appearance.AppearanceConfig.getAvatarCorners(avatarSize, app.tokogram.appearance.AppearanceConfig.CORNER_TYPE_COMMUNITY);
             } else if ((chat != null && chat.forum && currentDialogFolderId == 0 && !useFromUserAsAvatar)
                     || !isSavedDialog && user != null && user.self && MessagesController.getInstance(currentAccount).savedViewAsChats) {
-                avatarRadius = app.exteraless.appearance.AppearanceConfig.getAvatarCorners(avatarSize, app.exteraless.appearance.AppearanceConfig.CORNER_TYPE_FORUM);
+                avatarRadius = app.tokogram.appearance.AppearanceConfig.getAvatarCorners(avatarSize, app.tokogram.appearance.AppearanceConfig.CORNER_TYPE_FORUM);
             } else {
-                avatarRadius = app.exteraless.appearance.AppearanceConfig.getAvatarCorners(avatarSize);
+                avatarRadius = app.tokogram.appearance.AppearanceConfig.getAvatarCorners(avatarSize);
             }
 
             avatarImage.setAvatarCornersApplied(!drawMonoforumAvatar);
@@ -4421,12 +4424,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
 
             if (drawLock2()) {
-                Theme.dialogs_lock2Drawable.setBounds(
-                        lock2Left,
-                        timeTop + (timeLayout.getHeight() - Theme.dialogs_lock2Drawable.getIntrinsicHeight()) / 2,
-                        lock2Left + Theme.dialogs_lock2Drawable.getIntrinsicWidth(),
-                        timeTop + (timeLayout.getHeight() - Theme.dialogs_lock2Drawable.getIntrinsicHeight()) / 2 + Theme.dialogs_lock2Drawable.getIntrinsicHeight()
-                );
+                int lockHeight = Theme.dialogs_lock2Drawable.getIntrinsicHeight();
+                int textHeight = timeLayout == null ? getTimeTextPaint().getFontMetricsInt(null) : timeLayout.getHeight();
+                int lockTop = timeTop + (textHeight - lockHeight) / 2;
+                Theme.dialogs_lock2Drawable.setBounds(lock2Left, lockTop,
+                        lock2Left + Theme.dialogs_lock2Drawable.getIntrinsicWidth(), lockTop + lockHeight);
                 Theme.dialogs_lock2Drawable.draw(canvas);
             }
 
@@ -5287,7 +5289,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             return false;
         }
         if (isDialogCell && currentDialogFolderId == 0 && !stars) {
-            showTtl = ttlPeriod > 0 && !isOnline() && !hasCall && !storyParams.drawnLive && AndroidUtil.getOnlineColor(user, resourcesProvider) == 0;
+            showTtl = ttlPeriod > 0 && !hasCall && !storyParams.drawnLive
+                    && (!AppearanceConfig.showDialogOnlineDots.Bool()
+                        || (!isOnline() && AndroidUtil.getOnlineColor(user, resourcesProvider) == 0));
             if (rightFragmentOpenedProgress != 1f && (showTtl || ttlProgress > 0)) {
                 if (timerDrawable == null || (timerDrawable.getTime() != ttlPeriod && ttlPeriod > 0)) {
                     timerDrawable = TimerDrawable.getTtlIconForDialogs(ttlPeriod);
@@ -5340,7 +5344,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 canvas.restore();
                 canvas.restore();
             }
-            if (user != null && !MessagesController.isSupportUser(user) && !user.bot) {
+            if (AppearanceConfig.showDialogOnlineDots.Bool() && user != null
+                    && !MessagesController.isSupportUser(user) && !user.bot) {
                 boolean isOnline = isOnline();
                 wasDrawnOnline = isOnline;
                 int onlineColor = Theme.getColor(Theme.key_chats_onlineCircle, resourcesProvider);

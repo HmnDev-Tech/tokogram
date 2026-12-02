@@ -60,7 +60,7 @@ public class ChatActivityEnterViewAnimatedIconView extends RLottieImageView {
      */
     private boolean useStaticIcons() {
         try {
-            return app.exteraless.icons.IconPackManager.getInstance().hasReplacements();
+            return app.tokogram.icons.IconPackManager.getInstance().hasReplacements();
         } catch (Throwable ignored) {
             return false;
         }

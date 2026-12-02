@@ -5820,7 +5820,7 @@ public class Theme {
     }
 
     private static String monetAssetName(String base) {
-        return base + app.exteraless.appearance.AppearanceConfig.monetAssetSuffix() + ".attheme";
+        return base + app.tokogram.appearance.AppearanceConfig.monetAssetSuffix() + ".attheme";
     }
 
     public static void reloadMonetThemes() {
@@ -9319,8 +9319,8 @@ public class Theme {
      * разделитель под ActionBar.
      */
     public static int getDividerColor(ResourcesProvider provider) {
-        if (app.exteraless.appearance.AppearanceConfig.dividerStyle()
-                == app.exteraless.appearance.AppearanceConfig.DIVIDER_HIDDEN) {
+        if (app.tokogram.appearance.AppearanceConfig.dividerStyle()
+                == app.tokogram.appearance.AppearanceConfig.DIVIDER_HIDDEN) {
             return 0x00ffffff;
         }
         resolvingDividerColor = true;
@@ -9328,8 +9328,8 @@ public class Theme {
             if (provider != null) {
                 return provider.getColor(key_divider);
             }
-            final boolean ignoreAnimation = app.exteraless.appearance.AppearanceConfig.dividerStyle()
-                    != app.exteraless.appearance.AppearanceConfig.DIVIDER_LINE;
+            final boolean ignoreAnimation = app.tokogram.appearance.AppearanceConfig.dividerStyle()
+                    != app.tokogram.appearance.AppearanceConfig.DIVIDER_LINE;
             return getColor(key_divider, null, ignoreAnimation);
         } finally {
             resolvingDividerColor = false;
@@ -9343,7 +9343,7 @@ public class Theme {
     public static int getColor(int key, ResourcesProvider provider) {
         // Скрытие разделителей должно работать и при непустом ResourcesProvider
         // (чат-темы, боттом-шиты, профиль): иначе линии остаются там, где цвет берёт провайдер.
-        if (key_divider == key && !resolvingDividerColor && app.exteraless.appearance.AppearanceConfig.dividerHidden()) {
+        if (key_divider == key && !resolvingDividerColor && app.tokogram.appearance.AppearanceConfig.dividerHidden()) {
             return 0x00ffffff;
         }
         if (provider != null) {
@@ -9384,7 +9384,7 @@ public class Theme {
                 return animatingColors.valueAt(index);
             }
         }
-        if (key_divider == key && !resolvingDividerColor && app.exteraless.appearance.AppearanceConfig.dividerHidden()) {
+        if (key_divider == key && !resolvingDividerColor && app.tokogram.appearance.AppearanceConfig.dividerHidden()) {
             return 0x00ffffff;
         }
         return getColorFromTable(currentColors, key, isDefault);

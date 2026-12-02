@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- exteraless: Python-плагины -->
+    <!-- tokogram: Python-плагины -->
     <string name="OpenExteraPlugins">Plugins</string>
     <string name="PluginsSafeMode">Safe mode</string>
     <string name="PluginsSafeModeEnabled">Safe mode turned on. It takes effect on the next start.</string>
@@ -69,7 +69,7 @@
     <string name="PluginsNotFound">No plugins found</string>
     <string name="EnablePluginsEngine">Enable Plugins Engine</string>
     <string name="RestartRequired">Restart the app to apply</string>
-    <!-- exteraless: разрешения плагинов. Формулировка — последствие для человека,
+    <!-- tokogram: разрешения плагинов. Формулировка — последствие для человека,
          а не имя ключа: решение принимают по тому, что плагин сможет сделать. -->
     <string name="PluginPermissions">Permissions</string>
     <string name="PluginPermissionsHeader">Permissions</string>
@@ -212,7 +212,7 @@ Source:
     <string name="OEPluginLinkNoSettings">**%1$s** has no settings.</string>
     <string name="PluginsExportAll">Export plugins</string>
     <string name="PluginsImportAll">Import plugins</string>
-    <string name="PluginsImportConfirm">Install %1$d plugins from the backup and restore their settings? Permissions are not restored: grant them again where needed.</string>
+    <string name="PluginsImportConfirm">Restore up to %1$d plugins and their settings? Restored plugins stay disabled. Existing plugins and permissions are left alone.</string>
     <string name="PluginsImportDone">Imported plugins: %1$d of %2$d</string>
     <string name="PluginsImportInvalid">This file is not a plugins backup</string>
     <string name="PluginsRetryHooks">Retry hooks</string>

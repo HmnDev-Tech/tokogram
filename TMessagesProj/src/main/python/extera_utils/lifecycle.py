@@ -32,7 +32,7 @@ def _current_plugin_id() -> Optional[str]:
 
 def _report_error(plugin_id: str, error: BaseException) -> None:
     try:
-        from app.exteraless.plugins import PythonBridge
+        from app.tokogram.plugins import PythonBridge
         PythonBridge.log(plugin_id, f"[ERROR] cleanup failed: {error!r}")
     except Exception:
         print(f"[plugin:{plugin_id}] cleanup failed: {error!r}", file=sys.stderr)

@@ -29,6 +29,7 @@ import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.gms.tasks.CancellationToken;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.TaskCompletionSource;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.pnv.FirebasePhoneNumberVerification;
 import com.google.firebase.pnv.VerificationSupportResult;
 
@@ -157,7 +158,7 @@ public class FirebasePhoneNumberVerificationHelper {
     }
 
     public static void getVerificationSupportInfo(Utilities.Callback<List<VerificationSupportResult>> callback) {
-        if (!BuildVars.SUPPORTS_FPNV) {
+        if (!BuildVars.SUPPORTS_FPNV || FirebaseApp.getApps(ApplicationLoader.applicationContext).isEmpty()) {
             callback.run(Collections.emptyList());
             return;
         }

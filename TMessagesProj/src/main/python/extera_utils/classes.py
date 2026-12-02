@@ -1,8 +1,8 @@
-"""extera_utils.classes — class-proxy DSL for the exteraless plugin engine.
+"""extera_utils.classes — class-proxy DSL for the tokogram plugin engine.
 
 Generates REAL Java classes at runtime (subclass Java classes, override methods,
 implement interfaces, declare fields) via the dexmaker-backed
-app.exteraless.plugins.utils.ClassProxyFactory on the Java side.
+app.tokogram.plugins.utils.ClassProxyFactory on the Java side.
 
 Instantiation order (docs.PLUGINS-API.md §7):
     jpreconstructor -> Java ctor -> __init__ -> jconstructor -> on_post_init
@@ -37,7 +37,7 @@ def _internal(name):
 
 
 try:
-    from app.exteraless.plugins import PluginServices
+    from app.tokogram.plugins import PluginServices
 except Exception:  # host interpreter (no Chaquopy) — generation paths raise
     PluginServices = None
 
@@ -770,7 +770,7 @@ def _super_key(info, proxy):
 
 def _invoke_super(info, proxy, py_key, args):
     if PluginServices is None:
-        raise RuntimeError("class proxy requires the exteraless Android runtime")
+        raise RuntimeError("class proxy requires the tokogram Android runtime")
     return PluginServices.invokeSuper(_super_key(info, proxy), proxy, py_key, _object_array(args))
 
 
@@ -786,8 +786,8 @@ def _proxy_factory():
     global _FACTORY
     if _FACTORY is None:
         if _jclass is None:
-            raise RuntimeError("class proxy requires the exteraless Android runtime (Chaquopy)")
-        _FACTORY = _jclass("app.exteraless.plugins.utils.ClassProxyFactory")
+            raise RuntimeError("class proxy requires the tokogram Android runtime (Chaquopy)")
+        _FACTORY = _jclass("app.tokogram.plugins.utils.ClassProxyFactory")
     return _FACTORY
 
 
@@ -1002,7 +1002,7 @@ def _class_build_hook(cls):
     global _BUILD_HOOK_TYPE
     if _BUILD_HOOK_TYPE is None:
         if _dynamic_proxy is None:
-            raise RuntimeError("jclassbuilder requires the exteraless Android runtime (Chaquopy)")
+            raise RuntimeError("jclassbuilder requires the tokogram Android runtime (Chaquopy)")
         base = _dynamic_proxy(_proxy_factory().DexMakerHook)
 
         class _ClassBuildHook(base):
@@ -1032,7 +1032,7 @@ def _ensure_java_class(info):
     if info.class_key is not None:
         return info.class_key
     if PluginServices is None:
-        raise RuntimeError("class proxy requires the exteraless Android runtime (Chaquopy)")
+        raise RuntimeError("class proxy requires the tokogram Android runtime (Chaquopy)")
     with info.lock:
         if info.class_key is not None:
             return info.class_key
@@ -1602,7 +1602,7 @@ def _log(message):
         return
     except Exception:
         pass
-    print(f"[exteraless:classes] {message}", file=sys.stderr)
+    print(f"[tokogram:classes] {message}", file=sys.stderr)
 
 
 def _return_defaults(info):
@@ -1740,7 +1740,7 @@ def class_proxy(clazz, fn=None, interceptor=None, methods=None, constructors=Non
         raise ValueError("Managed proxy classes should be passed as a class, not an instance")
     if isinstance(clazz, str):
         if _jclass is None:
-            raise RuntimeError("class_proxy requires the exteraless Android runtime (Chaquopy)")
+            raise RuntimeError("class_proxy requires the tokogram Android runtime (Chaquopy)")
         clazz = _jclass(clazz)
     return _proxy_factory().createProxyClass(
         clazz,

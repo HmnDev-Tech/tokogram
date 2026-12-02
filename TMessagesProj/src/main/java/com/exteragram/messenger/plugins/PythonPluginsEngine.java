@@ -31,7 +31,7 @@ public abstract class PythonPluginsEngine {
         }
         final android.app.Activity target = activity;
         org.telegram.messenger.AndroidUtilities.runOnUIThread(() ->
-                app.exteraless.plugins.PluginInstallHelper.confirmAndInstall(target, params));
+                app.tokogram.plugins.PluginInstallHelper.confirmAndInstall(target, params));
     }
 
     public void loadPlugin(String pluginId, String filePath) {
@@ -46,7 +46,7 @@ public abstract class PythonPluginsEngine {
         if (android.text.TextUtils.isEmpty(pluginId)) {
             return;
         }
-        app.exteraless.plugins.PluginsController.getInstance().reloadPlugin(pluginId, null);
+        app.tokogram.plugins.PluginsController.getInstance().reloadPlugin(pluginId, null);
     }
 
     public void loadPluginFromFile(String filePath, Plugin pluginMetadata,
@@ -63,7 +63,7 @@ public abstract class PythonPluginsEngine {
             }
             return;
         }
-        app.exteraless.plugins.PluginsController.getInstance().installPlugin(
+        app.tokogram.plugins.PluginsController.getInstance().installPlugin(
                 new java.io.File(filePath), true, true, (ok, error, plugin) -> {
                     if (callback != null) {
                         callback.run(ok ? null : (android.text.TextUtils.isEmpty(error) ? "install failed" : error));
@@ -72,16 +72,16 @@ public abstract class PythonPluginsEngine {
     }
 
     public boolean isPlugin(java.io.File file, org.telegram.messenger.MessageObject messageObject) {
-        return app.exteraless.plugins.PluginsController.isPlugin(file, messageObject);
+        return app.tokogram.plugins.PluginsController.isPlugin(file, messageObject);
     }
 
     public void setPluginEnabled(String pluginId, boolean enabled,
                                  org.telegram.messenger.Utilities.Callback<String> callback) {
         if (android.text.TextUtils.isEmpty(pluginId)
-                || app.exteraless.plugins.PluginSinkGate.refuseForeign(pluginId, "setPluginEnabled")) {
+                || app.tokogram.plugins.PluginSinkGate.refuseForeign(pluginId, "setPluginEnabled")) {
             return;
         }
-        app.exteraless.plugins.PluginsController.getInstance().setPluginEnabled(pluginId, enabled, callback);
+        app.tokogram.plugins.PluginsController.getInstance().setPluginEnabled(pluginId, enabled, callback);
     }
 
     public void openPluginSettings(Plugin plugin, BaseFragment fragment) {
@@ -92,7 +92,7 @@ public abstract class PythonPluginsEngine {
         if (plugin == null || fragment == null) {
             return;
         }
-        fragment.presentFragment(app.exteraless.plugins.ui.PluginSettingsActivity
+        fragment.presentFragment(app.tokogram.plugins.ui.PluginSettingsActivity
                 .newInstance(plugin.getId(), targetSetting));
     }
 }

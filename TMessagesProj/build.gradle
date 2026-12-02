@@ -3,11 +3,15 @@ import org.gradle.internal.os.OperatingSystem
 
 plugins {
     id 'com.android.application'
-    id 'com.google.gms.google-services'
-    id 'com.google.firebase.crashlytics'
     id 'com.chaquo.python'
     id 'org.telegram.lottie-meta'
     id 'idea'
+}
+
+def hasFirebaseConfig = file('google-services.json').isFile()
+if (hasFirebaseConfig) {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
 }
 
 idea {
@@ -160,21 +164,24 @@ android {
         // obtain your own key at https://developers.google.com/maps/documentation/android-sdk/get-api-key
         // Android keys are restricted by package name and signing certificate,
         // so a key taken from another build shows an empty map.
-        def mapsKey = 'AIzaSyDE_x6GRKJCSfCY33soBYUQ2piYsgjVpVE'
+        def mapsKey = ''
 
         // Nothing Glyph SDK. «test» — отладочный ключ из Glyph Developer Kit, боевой
         // запрашивается у Nothing под package name приложения.
         def glyphKey = 'test'
 
-        if (properties != null) {
-            appId = properties.getProperty('TELEGRAM_APP_ID') ?: System.getenv('TELEGRAM_APP_ID') ?: appId
-            appHash = properties.getProperty('TELEGRAM_APP_HASH') ?: System.getenv('TELEGRAM_APP_HASH') ?: appHash
-            mapsKey = properties.getProperty('MAPS_API_KEY') ?: System.getenv('MAPS_API_KEY') ?: mapsKey
-            glyphKey = properties.getProperty('GLYPH_API_KEY') ?: System.getenv('GLYPH_API_KEY') ?: glyphKey
-        } else {
-            mapsKey = System.getenv('MAPS_API_KEY') ?: mapsKey
-            glyphKey = System.getenv('GLYPH_API_KEY') ?: glyphKey
+        appId = properties?.getProperty('TELEGRAM_APP_ID') ?: System.getenv('TELEGRAM_APP_ID') ?: appId
+        appHash = properties?.getProperty('TELEGRAM_APP_HASH') ?: System.getenv('TELEGRAM_APP_HASH') ?: appHash
+        mapsKey = properties?.getProperty('MAPS_API_KEY') ?: System.getenv('MAPS_API_KEY') ?: mapsKey
+        glyphKey = properties?.getProperty('GLYPH_API_KEY') ?: System.getenv('GLYPH_API_KEY') ?: glyphKey
+
+        def cloudBotName = properties?.getProperty('TOKOGRAM_CLOUD_BOT') ?: ''
+        def cloudBotId = properties?.getProperty('TOKOGRAM_CLOUD_BOT_ID') ?: '0'
+        if (!(cloudBotName ==~ /[A-Za-z0-9_]{0,32}/) || !(cloudBotId ==~ /[0-9]{1,16}/)) {
+            throw new GradleException('Invalid TOKOGRAM_CLOUD_BOT or TOKOGRAM_CLOUD_BOT_ID')
         }
+        buildConfigField 'String', 'TOKOGRAM_CLOUD_BOT', '"' + cloudBotName + '"'
+        buildConfigField 'long', 'TOKOGRAM_CLOUD_BOT_ID', cloudBotId.toLong() + 'L'
 
         manifestPlaceholders += [MAPS_API_KEY: mapsKey, GLYPH_API_KEY: glyphKey]
 
@@ -226,11 +233,10 @@ android {
         }
     }
 
-    // Ключ подписи в репозиторий не кладётся. Положи свой release.keystore рядом
-    // с этим файлом и пропиши KEYSTORE_PASS / ALIAS_NAME / ALIAS_PASS в
-    // local.properties; без него сборка подписывается отладочным ключом Android.
+    // APK Builder signs outside Gradle. A local release can use a private keystore.
+    // Never use the Android debug key as a fallback for release builds.
     def releaseKeystore = project.file('release.keystore')
-    def hasReleaseKeystore = releaseKeystore.exists() && keystorePwd != null && alias != null
+    def hasReleaseKeystore = releaseKeystore.isFile() && keystorePwd && alias && pwd
 
     signingConfigs {
         release {
@@ -249,7 +255,7 @@ android {
             debuggable = true
             jniDebuggable = true
             multiDexEnabled = true
-            signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+            signingConfig = signingConfigs.debug
         }
 
         staging {
@@ -260,7 +266,7 @@ android {
             multiDexEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             matchingFallbacks = ['release', 'staging', 'debug']
-            signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+            signingConfig = hasReleaseKeystore ? signingConfigs.release : null
         }
 
         release {
@@ -271,7 +277,7 @@ android {
             multiDexEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             matchingFallbacks = ['release', 'staging', 'debug']
-            signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+            signingConfig = hasReleaseKeystore ? signingConfigs.release : null
         }
     }
 
@@ -283,7 +289,7 @@ android {
 androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.forEach { output ->
-            String gramName = 'exteraless'
+            String gramName = 'tokogram'
             String first = String.format('%s-v%s(%s)', gramName, verName, verCode)
             output.outputFileName.set(
                 output.outputFileName.get()
@@ -390,7 +396,7 @@ dependencies {
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.car.app:app:1.7.0'
     implementation 'androidx.car.app:app-projected:1.7.0'
-    // CameraX для круглых видеосообщений (app.exteraless.camera.CameraXSession).
+    // CameraX для круглых видеосообщений (app.tokogram.camera.CameraXSession).
     // Не ниже 1.6: в 1.5 нет SessionConfig, setPreviewStabilizationEnabled
     // и параллельной привязки двух камер. 1.6.2 чинит краш записи на Android 16.
     implementation 'androidx.camera:camera-core:1.6.2'

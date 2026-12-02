@@ -126,7 +126,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
     private BaseFragment fragment;
     private Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress;
     private boolean firstTranslation = true;
-    private final boolean nekoProviders = app.exteraless.chats.ChatsConfig.translateInSheet.Bool();
+    private final boolean nekoProviders = app.tokogram.chats.ChatsConfig.translateInSheet.Bool();
     private int sheetProvider = tw.nekomimi.nekogram.NekoConfig.translationProvider.Int();
 
     public TranslateAlert2(
@@ -415,8 +415,8 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                     adapter.updateMainView(textViewContainer);
                 }
             };
-            if (app.exteraless.ai.TelegramAiReplacement.replacesSummaries(currentAccount)) {
-                aiReplacementCancel = app.exteraless.ai.TelegramAiReplacement.translate(textWithEntities.text, lang, res -> {
+            if (app.tokogram.ai.TelegramAiReplacement.replacesSummaries(currentAccount)) {
+                aiReplacementCancel = app.tokogram.ai.TelegramAiReplacement.translate(textWithEntities.text, lang, res -> {
                     aiReplacementCancel = null;
                     onResult.run(res, null);
                 }, (code, message) -> {
@@ -492,7 +492,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
 
     private void translateWithProvider() {
         final int request = ++providerRequest;
-        app.exteraless.utils.text.TranslatorUtils.translate(reqText == null ? "" : reqText, toLanguage, providerEntities, new app.exteraless.utils.text.TranslatorUtils.TranslateCallback() {
+        app.tokogram.utils.text.TranslatorUtils.translate(reqText == null ? "" : reqText, toLanguage, providerEntities, new app.tokogram.utils.text.TranslatorUtils.TranslateCallback() {
             @Override
             public void onSuccess(TLRPC.TL_textWithEntities result) {
                 if (request != providerRequest || isDismissed() || result == null) {

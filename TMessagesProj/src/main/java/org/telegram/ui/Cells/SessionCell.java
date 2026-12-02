@@ -367,8 +367,9 @@ public class SessionCell extends FrameLayout {
             colorKey = Theme.key_avatar_backgroundCyan;
             colorKey2 = Theme.key_avatar_background2Cyan;
         } else if (session.app_name.contains("Nagram X") || session.app_name.contains("NagramX")
+                || session.app_name.toLowerCase(java.util.Locale.ROOT).contains("tokogram")
                 || session.app_name.contains("exteraless")) {
-            iconId = R.drawable.exteraless_notification;
+            iconId = R.drawable.tokogram_notification;
             colorKey = Theme.key_avatar_backgroundBlue;
             colorKey2 = Theme.key_avatar_background2Blue;
         } else if (platform.contains("android")) {

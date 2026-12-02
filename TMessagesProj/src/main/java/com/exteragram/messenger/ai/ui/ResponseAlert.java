@@ -7,9 +7,9 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.LaunchActivity;
 
-import app.exteraless.ai.AiConfig;
-import app.exteraless.ai.network.Client;
-import app.exteraless.ai.ui.AiResponseSheet;
+import app.tokogram.ai.AiConfig;
+import app.tokogram.ai.network.Client;
+import app.tokogram.ai.ui.AiResponseSheet;
 
 public final class ResponseAlert {
 

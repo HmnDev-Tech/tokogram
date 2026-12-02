@@ -30,8 +30,8 @@ import androidx.annotation.UiThread;
 
 import androidx.collection.LongSparseArray;
 
-import app.exteraless.appearance.LocalPremiumFolderIcons;
-import app.exteraless.feed.FeedController;
+import app.tokogram.appearance.LocalPremiumFolderIcons;
+import app.tokogram.feed.FeedController;
 
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.SQLite.SQLiteCursor;
@@ -253,7 +253,7 @@ public class MessagesStorage extends BaseController {
     }
 
     public SQLiteDatabase getDatabase() {
-        if (!app.exteraless.plugins.PluginSinkGate.allowDatabaseAccess()) {
+        if (!app.tokogram.plugins.PluginSinkGate.allowDatabaseAccess()) {
             return null;
         }
         return database;

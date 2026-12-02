@@ -4503,7 +4503,7 @@ public class QrShareView extends View {
             c.drawPath(p, fill);
             return;
         }
-        if (app.exteraless.appearance.AppearanceConfig.md3QrScanner()) {
+        if (app.tokogram.appearance.AppearanceConfig.md3QrScanner()) {
             fill.setColor(light ? 0x1F000000 : 0x33FFFFFF);
             fill.setAlpha((int) (Color.alpha(fill.getColor()) * alpha));
             c.drawPath(p, fill);
@@ -4537,7 +4537,7 @@ public class QrShareView extends View {
             c.drawRoundRect(r, radius, radius, fill);
             return;
         }
-        if (app.exteraless.appearance.AppearanceConfig.md3QrScanner()) {
+        if (app.tokogram.appearance.AppearanceConfig.md3QrScanner()) {
             fill.setColor(light ? 0x1F000000 : 0x33FFFFFF);
             fill.setAlpha((int) (Color.alpha(fill.getColor()) * alpha));
             c.drawRoundRect(r, radius, radius, fill);

@@ -1,6 +1,6 @@
-import static app.exteraless.appearance.LocalPremiumFolderIcons.*;
+import static app.tokogram.appearance.LocalPremiumFolderIcons.*;
 
-import app.exteraless.appearance.AppearanceConfig;
+import app.tokogram.appearance.AppearanceConfig;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 

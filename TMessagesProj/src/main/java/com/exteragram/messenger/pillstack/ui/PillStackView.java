@@ -3,7 +3,7 @@ package com.exteragram.messenger.pillstack.ui;
 import android.content.Context;
 import com.exteragram.messenger.pillstack.ui.pills.BasePill;
 
-public class PillStackView extends app.exteraless.pillstack.PillStackView {
+public class PillStackView extends app.tokogram.pillstack.PillStackView {
     public PillStackView(Context context) {
         super(context);
     }

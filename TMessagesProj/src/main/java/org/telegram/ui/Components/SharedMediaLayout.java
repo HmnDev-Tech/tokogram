@@ -1,7 +1,7 @@
 package org.telegram.ui.Components;
 
-import app.exteraless.chats.LinkedCustomEmoji;
-import app.exteraless.utils.AppUtils;
+import app.tokogram.chats.LinkedCustomEmoji;
+import app.tokogram.utils.AppUtils;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
@@ -7737,8 +7737,8 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                             }
                             return;
                         }
-                        // exteraless plugins: установить плагин, а не открывать его в просмотрщике.
-                        if (app.exteraless.plugins.PluginInstallHelper.handleMessageTap(profileActivity.getParentActivity(), message)) {
+                        // tokogram plugins: установить плагин, а не открывать его в просмотрщике.
+                        if (app.tokogram.plugins.PluginInstallHelper.handleMessageTap(profileActivity.getParentActivity(), message)) {
                             return;
                         }
                         AndroidUtilities.openDocument(message, profileActivity.getParentActivity(), profileActivity);

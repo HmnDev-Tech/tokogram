@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/tokogram_icon_bg_nox" />
+    <foreground android:drawable="@drawable/tokogram_icon_fg_nox" />
+    <monochrome android:drawable="@drawable/tokogram_icon_monochrome" />
+</adaptive-icon>

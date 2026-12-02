@@ -4351,8 +4351,8 @@ public class AndroidUtilities {
             f = FileLoader.getInstance(UserConfig.selectedAccount).getPathToMessage(message.messageOwner);
         }
         if (f != null && f.exists()) {
-            // exteraless plugins: плагин может перехватить открытие файла по расширению.
-            if (app.exteraless.plugins.files.FilesControllerJava.dispatchOpenFile(f, fileName, document.mime_type, message, activity, parentFragment, UserConfig.selectedAccount)) {
+            // tokogram plugins: плагин может перехватить открытие файла по расширению.
+            if (app.tokogram.plugins.files.FilesControllerJava.dispatchOpenFile(f, fileName, document.mime_type, message, activity, parentFragment, UserConfig.selectedAccount)) {
                 return;
             }
             if (parentFragment != null && f.getName().toLowerCase().endsWith("attheme")) {
@@ -4434,8 +4434,8 @@ public class AndroidUtilities {
 
     private static boolean openForView(File f, String fileName, String mimeType, MessageObject message, final Activity activity, Theme.ResourcesProvider resourcesProvider, boolean restrict) {
         if (f != null && f.exists()) {
-            // exteraless plugins: плагин может перехватить открытие файла по расширению.
-            if (app.exteraless.plugins.files.FilesControllerJava.dispatchOpenFile(f, fileName, mimeType, message, activity, null, message != null ? message.currentAccount : UserConfig.selectedAccount)) {
+            // tokogram plugins: плагин может перехватить открытие файла по расширению.
+            if (app.tokogram.plugins.files.FilesControllerJava.dispatchOpenFile(f, fileName, mimeType, message, activity, null, message != null ? message.currentAccount : UserConfig.selectedAccount)) {
                 return true;
             }
             String realMimeType = null;

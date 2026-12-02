@@ -7,7 +7,7 @@ import corpus
 KOTLIN_ROOT = os.path.join(corpus.REPO, "TMessagesProj", "src", "main", "kotlin")
 
 REFERENCE_ROOT = os.environ.get(
-    "EXTERALESS_REFERENCE_SOURCES",
+    "TOKOGRAM_REFERENCE_SOURCES",
     "/home/coral/openExtera/exteragram-new/sources")
 
 _BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)

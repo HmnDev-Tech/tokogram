@@ -201,7 +201,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         }
 
         public void setProxy(SharedConfig.ProxyInfo proxyInfo) {
-            textView.setText(app.exteraless.proxy.ProxyController.getInstance().getDisplayName(proxyInfo));
+            textView.setText(app.tokogram.proxy.ProxyController.getInstance().getDisplayName(proxyInfo));
             currentInfo = proxyInfo;
         }
 
@@ -436,7 +436,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                                 continue;
                             }
                             if (!info.available) {
-                                app.exteraless.proxy.ProxyController.getInstance().deleteProxy(info);
+                                app.tokogram.proxy.ProxyController.getInstance().deleteProxy(info);
                             }
                         }
                         if (SharedConfig.currentProxy == null) {
@@ -552,7 +552,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 builder.setTitle(getString(R.string.DeleteProxyTitle));
                 builder.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {
                     for (SharedConfig.ProxyInfo info : proxyList) {
-                        app.exteraless.proxy.ProxyController.getInstance().deleteProxy(info);
+                        app.tokogram.proxy.ProxyController.getInstance().deleteProxy(info);
                     }
                     useProxySettings = false;
                     NotificationCenter.getGlobalInstance().removeObserver(ProxyListActivity.this, NotificationCenter.proxySettingsChanged);
@@ -605,7 +605,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                         builder.setTitle(getString(R.string.DeleteProxyTitle));
                         builder.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {
                             for (SharedConfig.ProxyInfo info : selectedItems) {
-                                app.exteraless.proxy.ProxyController.getInstance().deleteProxy(info);
+                                app.tokogram.proxy.ProxyController.getInstance().deleteProxy(info);
                             }
                             if (SharedConfig.currentProxy == null) {
                                 useProxySettings = false;
@@ -1094,12 +1094,12 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     ThemeBind.backgroundColor(view, Theme.key_windowBackgroundWhite);
                     break;
                 case VIEW_TYPE_DISABLE_CONDITIONS: {
-                    app.exteraless.proxy.ProxyDisableChipsView chips =
-                            new app.exteraless.proxy.ProxyDisableChipsView(mContext, getResourceProvider());
+                    app.tokogram.proxy.ProxyDisableChipsView chips =
+                            new app.tokogram.proxy.ProxyDisableChipsView(mContext, getResourceProvider());
                     // Колбэк сети поднимает LaunchActivity по hasProxyDisableConditions(),
                     // поэтому первое включённое здесь условие надо зарегистрировать самим.
                     chips.setOnChanged(() -> {
-                        if (app.exteraless.OpenExteraConfig.hasProxyDisableConditions()) {
+                        if (app.tokogram.OpenExteraConfig.hasProxyDisableConditions()) {
                             tw.nekomimi.nekogram.utils.ProxyUtil.registerNetworkCallback();
                         }
                     });

@@ -1,4 +1,4 @@
-"""Android runtime helpers (UI thread, listener proxies, clipboard, log) — exteraless plugin SDK.
+"""Android runtime helpers (UI thread, listener proxies, clipboard, log) — tokogram plugin SDK.
 
 All Java interop is resolved lazily so importing this module on a host
 interpreter is safe; calling the helpers without a JVM raises the underlying
@@ -34,14 +34,14 @@ def _engine_class(name):
 
 
 def _bridge():
-    """Resolve app.exteraless.plugins.PythonBridge once, tolerating its absence."""
+    """Resolve app.tokogram.plugins.PythonBridge once, tolerating its absence."""
     global _bridge_cache
     if _bridge_cache is _BRIDGE_UNSET:
         try:
-            from app.exteraless.plugins import PythonBridge
+            from app.tokogram.plugins import PythonBridge
             _bridge_cache = PythonBridge
         except Exception:
-            _bridge_cache = _engine_class("app.exteraless.plugins.PythonBridge")
+            _bridge_cache = _engine_class("app.tokogram.plugins.PythonBridge")
     return _bridge_cache
 
 
@@ -52,10 +52,10 @@ def _services():
     global _services_cache
     if _services_cache is _BRIDGE_UNSET:
         try:
-            from app.exteraless.plugins import PluginServices
+            from app.tokogram.plugins import PluginServices
             _services_cache = PluginServices
         except Exception:
-            _services_cache = _engine_class("app.exteraless.plugins.PluginServices")
+            _services_cache = _engine_class("app.tokogram.plugins.PluginServices")
     return _services_cache
 
 
@@ -78,7 +78,7 @@ def log(data):
             return
         except Exception:
             pass
-    print(f"[exteraless:sdk] {message}", file=sys.stderr)
+    print(f"[tokogram:sdk] {message}", file=sys.stderr)
 
 
 @contextlib.contextmanager
@@ -176,10 +176,10 @@ def _listener_class(interface, method, result=None):
 
     if result is bool:
         def forward(self, *args):
-            return bool(safe_call(self._exteraless_fn, *args))
+            return bool(safe_call(self._tokogram_fn, *args))
     else:
         def forward(self, *args):
-            safe_call(self._exteraless_fn, *args)
+            safe_call(self._tokogram_fn, *args)
 
     forward.__name__ = method
     cls = type("_" + method + "Proxy", (dynamic_proxy(jclass(interface)),), {method: forward})
@@ -189,7 +189,7 @@ def _listener_class(interface, method, result=None):
 
 def _listener(interface, method, fn, result=None):
     proxy = _listener_class(interface, method, result)()
-    proxy._exteraless_fn = fn
+    proxy._tokogram_fn = fn
     return proxy
 
 
@@ -228,7 +228,7 @@ def run_on_ui_thread(func, delay=0):
         return None
     services = _services()
     if services is None:
-        raise ImportError("app.exteraless.plugins.PluginServices is unavailable")
+        raise ImportError("app.tokogram.plugins.PluginServices is unavailable")
     try:
         lifecycle = _internal("lifecycle")
         callback = func if isinstance(func, lifecycle.ManagedCallback) \
@@ -252,10 +252,10 @@ class OnClickListener(_proxy_base("android.view.View$OnClickListener")):
 
     def __init__(self, fn=None):
         super().__init__()
-        self._exteraless_fn = _bound(fn, track=False)
+        self._tokogram_fn = _bound(fn, track=False)
 
     def onClick(self, view):
-        safe_call(self._exteraless_fn, view)
+        safe_call(self._tokogram_fn, view)
 
 
 class OnLongClickListener(_proxy_base("android.view.View$OnLongClickListener")):
@@ -266,10 +266,10 @@ class OnLongClickListener(_proxy_base("android.view.View$OnLongClickListener")):
 
     def __init__(self, fn=None):
         super().__init__()
-        self._exteraless_fn = _bound(fn, track=False)
+        self._tokogram_fn = _bound(fn, track=False)
 
     def onLongClick(self, view):
-        result = _guarded_call(self._exteraless_fn, view)
+        result = _guarded_call(self._tokogram_fn, view)
         if result is _FAILED:
             return False
         return True if result is None else bool(result)
@@ -302,19 +302,19 @@ def OnSeekBarChangeListener(on_progress_changed, on_start=None, on_stop=None):
         class _Listener(dynamic_proxy(
                 jclass("android.widget.SeekBar$OnSeekBarChangeListener"))):
             def onProgressChanged(self, seek_bar, progress, from_user):
-                safe_call(self._exteraless_progress, seek_bar, progress, from_user)
+                safe_call(self._tokogram_progress, seek_bar, progress, from_user)
 
             def onStartTrackingTouch(self, seek_bar):
-                safe_call(self._exteraless_start, seek_bar)
+                safe_call(self._tokogram_start, seek_bar)
 
             def onStopTrackingTouch(self, seek_bar):
-                safe_call(self._exteraless_stop, seek_bar)
+                safe_call(self._tokogram_stop, seek_bar)
 
         cls = _seek_bar_listener_class = _Listener
     listener = cls()
-    listener._exteraless_progress = _bound(on_progress_changed, track=False)
-    listener._exteraless_start = _bound(on_start, track=False)
-    listener._exteraless_stop = _bound(on_stop, track=False)
+    listener._tokogram_progress = _bound(on_progress_changed, track=False)
+    listener._tokogram_start = _bound(on_start, track=False)
+    listener._tokogram_stop = _bound(on_stop, track=False)
     return listener
 
 
@@ -355,7 +355,7 @@ def copy_to_clipboard(text):
     context = jclass("org.telegram.messenger.ApplicationLoader").applicationContext
     ClipData = jclass("android.content.ClipData")
     clipboard = context.getSystemService("clipboard")
-    clipboard.setPrimaryClip(ClipData.newPlainText("exteraless", str(text)))
+    clipboard.setPrimaryClip(ClipData.newPlainText("tokogram", str(text)))
     try:
         from ui.bulletin import BulletinHelper
         BulletinHelper.show_copied_to_clipboard()

@@ -24,7 +24,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.ExtendedGridLayoutManager;
 import org.telegram.ui.Components.RecyclerListView;
 
-import app.exteraless.appearance.LocalPremiumFolderIcons;
+import app.tokogram.appearance.LocalPremiumFolderIcons;
 
 public class IconSelectorAlert {
 

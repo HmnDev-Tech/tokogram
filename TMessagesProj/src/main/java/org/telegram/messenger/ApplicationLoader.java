@@ -8,7 +8,7 @@
 
 package org.telegram.messenger;
 
-import app.exteraless.OpenExteraConfig;
+import app.tokogram.OpenExteraConfig;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -66,6 +66,7 @@ import java.util.concurrent.CountDownLatch;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.utils.AndroidUtil;
 import xyz.nextalone.nagram.NaConfig;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import androidx.camera.camera2.Camera2Config;
@@ -290,14 +291,14 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
         NekoConfig.init();
         NaConfig.init();
         OpenExteraConfig.init();
-        app.exteraless.icons.IconPacksConfig.init();
-        app.exteraless.pillstack.PillStackConfig.init();
-        app.exteraless.appearance.AppearanceConfig.init();
-        app.exteraless.chats.ChatsConfig.init();
-        app.exteraless.general.GeneralConfig.init();
-        app.exteraless.utils.UtilsConfig.init();
-        app.exteraless.glyph.GlyphConfig.init();
-        app.exteraless.glyph.GlyphController.getInstance().init();
+        app.tokogram.icons.IconPacksConfig.init();
+        app.tokogram.pillstack.PillStackConfig.init();
+        app.tokogram.appearance.AppearanceConfig.init();
+        app.tokogram.chats.ChatsConfig.init();
+        app.tokogram.general.GeneralConfig.init();
+        app.tokogram.utils.UtilsConfig.init();
+        app.tokogram.glyph.GlyphConfig.init();
+        app.tokogram.glyph.GlyphController.getInstance().init();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Суффикс набора Monet запекается в ThemeInfo.assetName при первой загрузке
             // класса Theme. Если она случилась до загрузки конфигов (процесс поднялся
@@ -305,13 +306,15 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
             // умолчанию — патчим assetName после инициализации конфигов.
             org.telegram.ui.ActionBar.Theme.reloadMonetThemes();
         }
-        app.exteraless.plugins.PluginsController.getInstance().init(applicationContext);
+        app.tokogram.plugins.PluginsController.getInstance().init(applicationContext);
         if (BuildConfig.DEBUG_TOOLS) {
-            app.exteraless.debug.EnergyProfiler.resumeIfEnabled(applicationContext);
+            app.tokogram.debug.EnergyProfiler.resumeIfEnabled(applicationContext);
         }
         SharedPrefsHelper.init(applicationContext);
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(AndroidUtil.shouldEnableCrashlytics());
-        Utilities.globalQueue.postRunnable(app.exteraless.crash.CrashLog::reportOutOfMemory);
+        if (!FirebaseApp.getApps(applicationContext).isEmpty()) {
+            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(AndroidUtil.shouldEnableCrashlytics());
+        }
+        Utilities.globalQueue.postRunnable(app.tokogram.crash.CrashLog::reportOutOfMemory);
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
             UserConfig.getInstance(a).loadConfig();
             MessagesController.getInstance(a);
@@ -432,16 +435,16 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
 
         applicationHandler = new Handler(applicationContext.getMainLooper());
 
-        org.osmdroid.config.Configuration.getInstance().setUserAgentValue("exteraless/" + BuildConfig.VERSION_NAME + " (+https://github.com/exteraless/exteraless)");
+        org.osmdroid.config.Configuration.getInstance().setUserAgentValue("tokogram/" + BuildConfig.VERSION_NAME + " (+https://github.com/HmnDev-Tech/tokogram)");
         final File osmdroidBasePath = new File(ApplicationLoader.applicationContext.getCacheDir(), "osmdroid");
         org.osmdroid.config.Configuration.getInstance().setOsmdroidBasePath(osmdroidBasePath);
         org.osmdroid.config.Configuration.getInstance().setOsmdroidTileCache(new File(osmdroidBasePath, "tiles"));
 
         LauncherIconController.tryFixLauncherIconIfNeeded();
         ProxyRotationController.init();
-        app.exteraless.proxy.ProxyPingController.init();
-        app.exteraless.links.LinkCleaner.preloadIfEnabled();
-        app.exteraless.appearance.M3CircularProgress.prewarm();
+        app.tokogram.proxy.ProxyPingController.init();
+        app.tokogram.links.LinkCleaner.preloadIfEnabled();
+        app.tokogram.appearance.M3CircularProgress.prewarm();
 
         //if (BuildConfig.DEBUG_PRIVATE_VERSION) {
         //    Choreographer60FpsContent.getInstance().addFrameCallback(debugEverySecondChecks, 1);
@@ -519,7 +522,7 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
                 org.telegram.ui.QrShare.QrGlass.clearCache();
             }
             if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
-                app.exteraless.speech.VoskTranscriber.releaseModel();
+                app.tokogram.speech.VoskTranscriber.releaseModel();
             }
         } catch (Throwable e) {
             FileLog.e(e);
@@ -930,11 +933,11 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
     private void installCrashReportFilter() {
         Thread.UncaughtExceptionHandler crashlyticsHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
-            app.exteraless.plugins.PluginsWatchdog.onUncaughtException(error);
-            app.exteraless.crash.CrashLog.record(thread, error);
+            app.tokogram.plugins.PluginsWatchdog.onUncaughtException(error);
+            app.tokogram.crash.CrashLog.record(thread, error);
             if (AndroidUtil.shouldReportCrashToCrashlytics(error)) {
                 if (crashlyticsHandler != null) {
-                    app.exteraless.crash.CrashLog.putCrashlyticsKeys(error);
+                    app.tokogram.crash.CrashLog.putCrashlyticsKeys(error);
                     crashlyticsHandler.uncaughtException(thread, error);
                     return;
                 }

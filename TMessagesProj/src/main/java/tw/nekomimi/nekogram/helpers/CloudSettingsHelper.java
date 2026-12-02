@@ -112,7 +112,7 @@ public class CloudSettingsHelper {
     }
 
     public boolean isAutoSync() {
-        return autoSync;
+        return CloudStorageHelper.isConfigured() && autoSync;
     }
 
     public void setAutoSync(boolean value) {
