@@ -39,8 +39,19 @@ jobs:
       - name: Check both Android Rust targets
         run: |
           rustup target add aarch64-linux-android x86_64-linux-android
-          cargo build --locked --release --target aarch64-linux-android
-          cargo build --locked --release --target x86_64-linux-android
+          rustup component add llvm-tools-preview
+          host="$(rustc -vV | sed -n 's/^host: //p')"
+          llvm="$(rustc --print sysroot)/lib/rustlib/$host/bin"
+          for target in aarch64-linux-android x86_64-linux-android; do
+            cargo build --locked --release --target "$target"
+            archive="target/$target/release/libtokogram_backend.a"
+            isolated="target/$target/release/libtokogram_backend_android.a"
+            "$llvm/llvm-objcopy" --redefine-syms=android-symbols.map "$archive" "$isolated"
+            "$llvm/llvm-nm" --format=posix --defined-only "$isolated" |
+              awk '$1 == "rust_eh_personality" { old = 1 }
+                   $1 == "tokogram_rust_eh_personality" { renamed = 1 }
+                   END { exit old || !renamed }'
+          done
 
   build:
     needs: backend

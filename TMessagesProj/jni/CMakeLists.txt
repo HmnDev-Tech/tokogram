@@ -192,13 +192,24 @@ endif()
 
 set(TOKOGRAM_BACKEND_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tokogram-backend")
 set(TOKOGRAM_CARGO_DIR "${CMAKE_CURRENT_BINARY_DIR}/cargo")
-set(TOKOGRAM_BACKEND_ARCHIVE "${TOKOGRAM_CARGO_DIR}/${TOKOGRAM_RUST_TARGET}/release/libtokogram_backend.a")
+set(TOKOGRAM_CARGO_ARCHIVE "${TOKOGRAM_CARGO_DIR}/${TOKOGRAM_RUST_TARGET}/release/libtokogram_backend.a")
+set(TOKOGRAM_BACKEND_ARCHIVE "${CMAKE_CURRENT_BINARY_DIR}/libtokogram_backend.a")
+set(TOKOGRAM_ANDROID_SYMBOLS "${TOKOGRAM_BACKEND_DIR}/android-symbols.map")
+
+# Give the OCR archive its own Rust unwind symbol. The prebuilt tlottie
+# archive already defines rust_eh_personality in the same JNI library.
+get_filename_component(TOKOGRAM_NDK_BIN "${CMAKE_C_COMPILER}" DIRECTORY)
+find_program(TOKOGRAM_LLVM_OBJCOPY llvm-objcopy HINTS "${TOKOGRAM_NDK_BIN}" NO_DEFAULT_PATH REQUIRED)
 add_custom_command(
     OUTPUT "${TOKOGRAM_BACKEND_ARCHIVE}"
+    BYPRODUCTS "${TOKOGRAM_CARGO_ARCHIVE}"
     COMMAND "${TOKOGRAM_CARGO}" build --locked --release --lib
             --target "${TOKOGRAM_RUST_TARGET}" --target-dir "${TOKOGRAM_CARGO_DIR}"
+    COMMAND "${TOKOGRAM_LLVM_OBJCOPY}" "--redefine-syms=${TOKOGRAM_ANDROID_SYMBOLS}"
+            "${TOKOGRAM_CARGO_ARCHIVE}" "${TOKOGRAM_BACKEND_ARCHIVE}"
     WORKING_DIRECTORY "${TOKOGRAM_BACKEND_DIR}"
     DEPENDS
+        "${TOKOGRAM_ANDROID_SYMBOLS}"
         "${TOKOGRAM_BACKEND_DIR}/Cargo.toml"
         "${TOKOGRAM_BACKEND_DIR}/Cargo.lock"
         "${TOKOGRAM_BACKEND_DIR}/rust-toolchain.toml"
