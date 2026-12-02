@@ -1,29 +1,31 @@
 <div align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="Иконка Tokogram">
+  <img src="assets/logo.png" width="128" height="128" alt="Tokogram app icon">
   <h1>Tokogram</h1>
-  <p>Неофициальный клиент Telegram для Android от HmnDev-Tech.</p>
+  <p>An unofficial Telegram client for Android by HmnDev-Tech.</p>
 </div>
 
-## Возможности
+## Features
 
-- Темы Monet, наборы иконок, 17 вариантов значка и настройки отображения времени и статуса «в сети» в списке чатов.
-- Настраиваемый музыкальный плеер, очередь и синхронизированные тексты песен.
-- Сохранение удалённых и отредактированных сообщений с исключениями по чатам.
-- Поддержка плагинов exteraGram с запросами разрешений, журналом активности и безопасным режимом.
+- Monet themes, icon packs, 17 app icon variants, and controls for timestamps and online indicators in the chat list.
+- A customizable music player with a playback queue and synced lyrics.
+- Keep deleted and edited messages, with exclusions for individual chats.
+- Support for exteraGram plugins with permission prompts, an activity log, and safe mode.
 
 ## APK
 
-Имя пакета Android — `io.tokogram`.
+The Android package name is `io.tokogram`.
 
-Откройте [последний успешный запуск APK Builder для `main`](https://github.com/HmnDev-Tech/tokogram/actions/workflows/apk-builder.yml?query=branch%3Amain+is%3Asuccess) и скачайте артефакт **Tokogram-APK**. Сборка поддерживает `arm64-v8a` и `x86_64`. Установка поверх предыдущего APK требует того же имени пакета и сертификата подписи. Tokogram устанавливается отдельно от exteraless. Войдите в аккаунт в новом приложении и отдельно перенесите нужные локальные данные. [Сборка и проверка подписи](docs/building.md)
+Download **Tokogram-APK** from the [latest successful APK Builder run on `main`](https://github.com/HmnDev-Tech/tokogram/actions/workflows/apk-builder.yml?query=branch%3Amain+is%3Asuccess). The APK supports `arm64-v8a` and `x86_64`.
 
-## Участие
+Updating an existing installation requires the same package name and signing certificate. Tokogram installs alongside exteraless. Sign in to Tokogram and transfer any local data you want to keep. See the [build and signing guide](docs/building.md) for details.
 
-- [Сообщить об ошибке или предложить функцию](https://github.com/HmnDev-Tech/tokogram/issues/new/choose)
-- [Руководство для участников](CONTRIBUTING.md)
-- [Конфиденциально сообщить об уязвимости](SECURITY.md)
-- [Кодекс поведения](CODE_OF_CONDUCT.md)
+## Contributing
 
-## Происхождение и лицензия
+- [Report a bug or suggest a feature](https://github.com/HmnDev-Tech/tokogram/issues/new/choose)
+- [Contribution guide](CONTRIBUTING.md)
+- [Private vulnerability reporting](SECURITY.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
 
-Tokogram основан на [exteraless](https://github.com/exteraless/exteraless), [NagramX](https://github.com/risin42/NagramX) и Telegram для Android. Часть унаследованного оформления и иконок создана [@the8055u](https://t.me/the8055u) и [BlueprintDsgn](https://t.me/BlueprintDsgn). Подробности в [LICENSE](LICENSE).
+## Credits and license
+
+Tokogram is based on [exteraless](https://github.com/exteraless/exteraless), [NagramX](https://github.com/risin42/NagramX), and Telegram for Android. Some inherited design work and icons were created by [@the8055u](https://t.me/the8055u) and [BlueprintDsgn](https://t.me/BlueprintDsgn). See [LICENSE](LICENSE).
