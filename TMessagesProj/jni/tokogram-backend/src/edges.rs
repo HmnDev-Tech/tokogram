@@ -150,7 +150,8 @@ fn vote_for_lines(edges: &[u8], width: usize, threshold: u32) -> Vec<Line> {
     }
     let step = PI / ANGLES as f64;
     let theta: [f64; ANGLES] = std::array::from_fn(|i| i as f64 * step);
-    let relevant = theta.map(|t| (t > PI * 0.4 && t < PI * 0.6) || t < PI * 0.1 || t > PI * 0.9);
+    let relevant =
+        theta.map(|t| (t > PI * 0.4 && t < PI * 0.6) || !(PI * 0.1..=PI * 0.9).contains(&t));
 
     // The caller only uses approximately horizontal and vertical lines.
     // Keep neighbouring angle bins too, so local peak selection is identical.
@@ -257,7 +258,8 @@ mod tests {
         }
         let mut result = Vec::new();
         for (angle, &(theta, _, _)) in angles.iter().enumerate() {
-            if !((theta > PI * 0.4 && theta < PI * 0.6) || theta < PI * 0.1 || theta > PI * 0.9) {
+            if !((theta > PI * 0.4 && theta < PI * 0.6) || !(PI * 0.1..=PI * 0.9).contains(&theta))
+            {
                 continue;
             }
             for bin in NEIGHBOURHOOD..bins - NEIGHBOURHOOD {
