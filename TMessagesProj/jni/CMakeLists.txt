@@ -180,6 +180,38 @@ add_library(cpufeatures ${ANDROID_NDK}/sources/android/cpufeatures/cpu-features.
 
 set(NATIVE_LIB "tmessages.49")
 
+# Compile the OCR backend for the current Android ABI.
+find_program(TOKOGRAM_CARGO cargo REQUIRED)
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(TOKOGRAM_RUST_TARGET aarch64-linux-android)
+elseif(ANDROID_ABI STREQUAL "x86_64")
+    set(TOKOGRAM_RUST_TARGET x86_64-linux-android)
+else()
+    message(FATAL_ERROR "Tokogram Rust backend has no target for ${ANDROID_ABI}")
+endif()
+
+set(TOKOGRAM_BACKEND_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tokogram-backend")
+set(TOKOGRAM_CARGO_DIR "${CMAKE_CURRENT_BINARY_DIR}/cargo")
+set(TOKOGRAM_BACKEND_ARCHIVE "${TOKOGRAM_CARGO_DIR}/${TOKOGRAM_RUST_TARGET}/release/libtokogram_backend.a")
+add_custom_command(
+    OUTPUT "${TOKOGRAM_BACKEND_ARCHIVE}"
+    COMMAND "${TOKOGRAM_CARGO}" build --locked --release --lib
+            --target "${TOKOGRAM_RUST_TARGET}" --target-dir "${TOKOGRAM_CARGO_DIR}"
+    WORKING_DIRECTORY "${TOKOGRAM_BACKEND_DIR}"
+    DEPENDS
+        "${TOKOGRAM_BACKEND_DIR}/Cargo.toml"
+        "${TOKOGRAM_BACKEND_DIR}/Cargo.lock"
+        "${TOKOGRAM_BACKEND_DIR}/rust-toolchain.toml"
+        "${TOKOGRAM_BACKEND_DIR}/src/lib.rs"
+        "${TOKOGRAM_BACKEND_DIR}/src/edges.rs"
+        "${TOKOGRAM_BACKEND_DIR}/src/mrz.rs"
+        "${TOKOGRAM_BACKEND_DIR}/src/secureid_ocr_nn.dat"
+    VERBATIM)
+add_custom_target(tokogram_backend_build DEPENDS "${TOKOGRAM_BACKEND_ARCHIVE}")
+add_library(tokogram_backend STATIC IMPORTED)
+set_target_properties(tokogram_backend PROPERTIES IMPORTED_LOCATION "${TOKOGRAM_BACKEND_ARCHIVE}")
+add_dependencies(tokogram_backend tokogram_backend_build)
+
 #tmessages
 add_library(${NATIVE_LIB} SHARED
         jni.c
@@ -193,8 +225,6 @@ add_library(${NATIVE_LIB} SHARED
         lottie.cpp
         TgNetWrapper.cpp
         exoplayer/ffmpeg_jni.cc
-        fast-edge.cpp
-        genann.c
         secureid_ocr.cpp
         tde2e/bridge.cpp
 )
@@ -336,6 +366,7 @@ target_link_options(${NATIVE_LIB} PRIVATE "-Wl,-z,max-page-size=16384")
 target_link_options(${NATIVE_LIB} PRIVATE "-Wl,-z,common-page-size=16384")
 target_link_options(${NATIVE_LIB} PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
 target_link_libraries(${NATIVE_LIB}
+        tokogram_backend
         -Wl,--whole-archive rnnoise openh264 voipandroid -Wl,--no-whole-archive
         tgvoip
         webrtc_absl

@@ -31,3 +31,4 @@ tests/local/
 TMessagesProj/google-services.json
 *.p12
 *.jks
+TMessagesProj/jni/tokogram-backend/target/

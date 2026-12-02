@@ -1,6 +1,10 @@
 # Building Tokogram
 
-Use JDK 21, Python 3.11, and the Android SDK with the NDK and CMake specified by the project. Native builds also need NASM.
+Use JDK 21, Python 3.11, and the Android SDK with the NDK and CMake specified by the project. Native builds need NASM and Rust. Install the toolchain pinned in `TMessagesProj/jni/tokogram-backend/rust-toolchain.toml` and the Rust targets for the Android ABIs you build.
+
+```sh
+(cd TMessagesProj/jni/tokogram-backend && rustup target add aarch64-linux-android x86_64-linux-android)
+```
 
 ```sh
 git clone --recurse-submodules --shallow-submodules https://github.com/HmnDev-Tech/tokogram.git
@@ -13,6 +17,14 @@ Set `CHAQUOPY_BUILD_PYTHON` to the Python 3.11 executable if needed. Set `TELEGR
 To enable settings sync through your own Telegram bot, set `TOKOGRAM_CLOUD_BOT` (username without `@`) and `TOKOGRAM_CLOUD_BOT_ID` in `local.properties`. Configure a bot you control before enabling the service for users.
 
 `NATIVE_TARGET=universal` builds a single 64-bit APK for ARM64 and x86-64. `arm64-v8a` or `x86_64` selects one ABI.
+
+## Backend tests
+
+```sh
+(cd TMessagesProj/jni/tokogram-backend && cargo test --locked --release)
+```
+
+These tests cover the existing OCR model with synthetic character tiles, bitmap stride and bounds, MRZ check digits, and edge and line detection. APK Builder runs the host tests and cross-builds the Rust library for ARM64 and x86-64 before building an APK. Its timing check compares the Rust line-voting algorithm with a full-angle reference on synthetic edge maps. Measure on your target device to evaluate camera latency.
 
 ## APK Builder
 

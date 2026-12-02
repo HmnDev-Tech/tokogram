@@ -15,7 +15,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  backend:
+    name: Test Rust backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: TMessagesProj/jni/tokogram-backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.96.1 --profile minimal --component rustfmt --component clippy
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Lint Rust
+        run: cargo clippy --locked --release --all-targets -- -D warnings
+      - name: Test OCR and MRZ processing
+        run: cargo test --locked --release
+      - name: Compare OCR line-voting time
+        run: cargo test --locked --release compare_hough_timings -- --ignored --nocapture
+      - name: Check both Android Rust targets
+        run: |
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo build --locked --release --target aarch64-linux-android
+          cargo build --locked --release --target x86_64-linux-android
+
   build:
+    needs: backend
     name: Build APK
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -39,6 +67,11 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37.0
+      - name: Install Rust for Android
+        working-directory: TMessagesProj/jni/tokogram-backend
+        run: |
+          rustup toolchain install 1.96.1 --profile minimal
+          rustup target add aarch64-linux-android x86_64-linux-android
       - name: Install native build tools
         run: |
           sudo apt-get update

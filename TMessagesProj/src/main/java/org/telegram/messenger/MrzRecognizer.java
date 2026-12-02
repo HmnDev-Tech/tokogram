@@ -1,6 +1,5 @@
 package org.telegram.messenger;
 
-import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
@@ -133,7 +132,8 @@ public class MrzRecognizer {
 		float scale = 1;
 		if (bitmap.getWidth() > 512 || bitmap.getHeight() > 512) {
 			scale = 512f / Math.max(bitmap.getWidth(), bitmap.getHeight());
-			smallBitmap = Bitmap.createScaledBitmap(bitmap, Math.round(bitmap.getWidth() * scale), Math.round(bitmap.getHeight() * scale), true);
+			smallBitmap = Bitmap.createScaledBitmap(bitmap, Math.max(1, Math.round(bitmap.getWidth() * scale)),
+					Math.max(1, Math.round(bitmap.getHeight() * scale)), true);
 		} else {
 			smallBitmap = bitmap;
 		}
@@ -242,7 +242,7 @@ public class MrzRecognizer {
 			}
 			y++;
 		}
-		String mrz = performRecognition(chrBitmap, charRects.length, charRects[0].length, ApplicationLoader.applicationContext.getAssets());
+		String mrz = performRecognition(chrBitmap, charRects.length, charRects[0].length);
 		if (mrz == null)
 			return null;
 
@@ -405,22 +405,6 @@ public class MrzRecognizer {
 			}
 		}
 		return new String(chars);
-	}
-
-	private static int checksum(String s) {
-		int val = 0;
-		char[] chars = s.toCharArray();
-		final int[] weights = {7, 3, 1};
-		for (int i = 0; i < chars.length; i++) {
-			int charVal = 0;
-			if (chars[i] >= '0' && chars[i] <= '9') {
-				charVal = chars[i] - '0';
-			} else if (chars[i] >= 'A' && chars[i] <= 'Z') {
-				charVal = chars[i] - 'A' + 10;
-			}
-			val += charVal * weights[i % weights.length];
-		}
-		return val % 10;
 	}
 
 	private static void parseBirthDate(String birthDate, Result result) {
@@ -746,7 +730,9 @@ public class MrzRecognizer {
 
 	private static native Rect[][] binarizeAndFindCharacters(Bitmap in, Bitmap put);
 
-	private static native String performRecognition(Bitmap bitmap, int numRows, int numCols, AssetManager assets);
+	private static native String performRecognition(Bitmap bitmap, int numRows, int numCols);
+
+	private static native int checksum(String text);
 
 	private static native void setYuvBitmapPixels(Bitmap bitmap, byte[] pixels);
 

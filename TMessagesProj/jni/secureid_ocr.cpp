@@ -1,7 +1,5 @@
 #include <jni.h>
 #include <android/bitmap.h>
-#include <android/asset_manager.h>
-#include <android/asset_manager_jni.h>
 #include <android/log.h>
 #include <vector>
 #include <utility>
@@ -12,8 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <libyuv.h>
-#include "fast-edge.h"
-#include "genann.h"
+#include "tokogram-backend/tokogram_backend.h"
 
 #ifndef max
 #define max(a, b) (a>b ? a : b)
@@ -30,129 +27,10 @@
 #define LOGE(...) {__android_log_print(ANDROID_LOG_ERROR, TAG, _LOG_WRAP(__VA_ARGS__));}
 
 namespace ocr{
-	struct line{
-		double theta;
-		double r;
-	};
-
-	std::vector<line> detectLines(struct image* img, int threshold){
-		// The size of the neighbourhood in which to search for other local maxima
-		const int neighbourhoodSize = 4;
-
-		// How many discrete values of theta shall we check?
-		const int maxTheta = 180;
-
-		// Using maxTheta, work out the step
-		const double thetaStep = M_PI / maxTheta;
-
-		int width=img->width;
-		int height=img->height;
-		// Calculate the maximum height the hough array needs to have
-		int houghHeight = (int) (sqrt(2.0) * max(height, width)) / 2;
-
-		// Double the height of the hough array to cope with negative r values
-		int doubleHeight = 2 * houghHeight;
-
-		// Create the hough array
-		int* houghArray = new int[maxTheta*doubleHeight];
-		memset(houghArray, 0, sizeof(int)*maxTheta*doubleHeight);
-
-		// Find edge points and vote in array
-		int centerX = width / 2;
-		int centerY = height / 2;
-
-		// Count how many points there are
-		int numPoints = 0;
-
-		// cache the values of sin and cos for faster processing
-		double* sinCache = new double[maxTheta];
-		double* cosCache = new double[maxTheta];
-		for (int t = 0; t < maxTheta; t++) {
-			double realTheta = t * thetaStep;
-			sinCache[t] = sin(realTheta);
-			cosCache[t] = cos(realTheta);
-		}
-
-		// Now find edge points and update the hough array
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				// Find non-black pixels
-				if ((img->pixel_data[y*width+x] & 0x000000ff) != 0) {
-					// Go through each value of theta
-					for (int t = 0; t < maxTheta; t++) {
-
-						//Work out the r values for each theta step
-						int r = (int) (((x - centerX) * cosCache[t]) + ((y - centerY) * sinCache[t]));
-
-						// this copes with negative values of r
-						r += houghHeight;
-
-						if (r < 0 || r >= doubleHeight) continue;
-
-						// Increment the hough array
-						houghArray[t*doubleHeight+r]++;
-
-					}
-
-					numPoints++;
-				}
-			}
-		}
-
-		// Initialise the vector of lines that we'll return
-		std::vector<line> lines;
-
-		// Only proceed if the hough array is not empty
-		if (numPoints == 0){
-			delete[] houghArray;
-			delete[] sinCache;
-			delete[] cosCache;
-			return lines;
-		}
-
-		// Search for local peaks above threshold to draw
-		for (int t = 0; t < maxTheta; t++) {
-			//loop:
-			for (int r = neighbourhoodSize; r < doubleHeight - neighbourhoodSize; r++) {
-
-				// Only consider points above threshold
-				if (houghArray[t*doubleHeight+r] > threshold) {
-
-					int peak = houghArray[t*doubleHeight+r];
-
-					// Check that this peak is indeed the local maxima
-					for (int dx = -neighbourhoodSize; dx <= neighbourhoodSize; dx++) {
-						for (int dy = -neighbourhoodSize; dy <= neighbourhoodSize; dy++) {
-							int dt = t + dx;
-							int dr = r + dy;
-							if (dt < 0) dt = dt + maxTheta;
-							else if (dt >= maxTheta) dt = dt - maxTheta;
-							if (houghArray[dt*doubleHeight+dr] > peak) {
-								// found a bigger point nearby, skip
-								goto loop;
-							}
-						}
-					}
-
-					// calculate the true value of theta
-					double theta = t * thetaStep;
-
-					// add the line to the vector
-					line l={theta, (double)r-houghHeight};
-					lines.push_back(l);
-
-				}
-				loop:
-				continue;
-			}
-		}
-
-		delete[] houghArray;
-		delete[] sinCache;
-		delete[] cosCache;
-		return lines;
-
-	}
+    void collectLines(void* context, const TokogramMrzLine* lines, size_t count) {
+        auto& result = *static_cast<std::vector<TokogramMrzLine>*>(context);
+        result.assign(lines, lines + count);
+    }
 
 	void binarizeBitmapPart(uint32_t* inPixels, unsigned char* outPixels, size_t width, size_t height, size_t inStride, size_t outStride){
 		uint32_t histogram[256]={0};
@@ -211,46 +89,38 @@ extern "C" JNIEXPORT jintArray Java_org_telegram_messenger_MrzRecognizer_findCor
 		return NULL;
 	}
 	//LOGD("Bitmap info: %d x %d, stride %d", info.width, info.height, info.stride);
-	unsigned int width=info.width;
-	unsigned int height=info.height;
-	uint32_t* bitmapPixels;
-	if(AndroidBitmap_lockPixels(env, bitmap, reinterpret_cast<void**>(&bitmapPixels))!=ANDROID_BITMAP_RESULT_SUCCESS){
-		LOGE("AndroidBitmap_lockPixels failed!");
-		return NULL;
-	}
-	struct ocr::image imgIn, imgOut;
-	imgIn.width=imgOut.width=width;
-	imgIn.height=imgOut.height=height;
-	imgIn.pixel_data=(unsigned char*)malloc(width*height);
-	imgOut.pixel_data=(unsigned char*)calloc(width*height, 1);
-	for(unsigned int y=0;y<height;y++){
-		for(unsigned int x=0;x<width;x++){
-			uint32_t px=bitmapPixels[info.stride*y/sizeof(uint32_t)+x];
-			imgIn.pixel_data[width*y+x]=(unsigned char) (((px & 0xFF)+((px & 0xFF00) >> 8)+((px & 0xFF0000) >> 16))/3);
-		}
-	}
-	AndroidBitmap_unlockPixels(env, bitmap);
+    const unsigned int width = info.width;
+    const unsigned int height = info.height;
+    if (width == 0 || height == 0 || width > 512 || height > 512 || info.stride < width * 4) {
+        return nullptr;
+    }
 
-	ocr::canny_edge_detect(&imgIn, &imgOut);
+    std::vector<uint8_t> gray(static_cast<size_t>(width) * height);
+    uint32_t* bitmapPixels;
+    if (AndroidBitmap_lockPixels(env, bitmap, reinterpret_cast<void**>(&bitmapPixels)) != ANDROID_BITMAP_RESULT_SUCCESS) {
+        LOGE("AndroidBitmap_lockPixels failed");
+        return nullptr;
+    }
+    const auto stride = info.stride / sizeof(uint32_t);
+    for (unsigned int y = 0; y < height; ++y) {
+        for (unsigned int x = 0; x < width; ++x) {
+            const uint32_t pixel = bitmapPixels[y * stride + x];
+            gray[y * width + x] = static_cast<uint8_t>(((pixel & 0xff) + ((pixel >> 8) & 0xff) + ((pixel >> 16) & 0xff)) / 3);
+        }
+    }
+    AndroidBitmap_unlockPixels(env, bitmap);
 
-	std::vector<ocr::line> lines=ocr::detectLines(&imgOut, 100);
-	for(int i=0;i<width*height;i++){
-		imgOut.pixel_data[i]/=2;
-	}
-	std::vector<std::vector<ocr::line>> parallelGroups;
+    std::vector<TokogramMrzLine> lines;
+    tokogram_mrz_find_lines(gray.data(), width, height, 100, &lines, ocr::collectLines);
+	std::vector<std::vector<TokogramMrzLine>> parallelGroups;
 	for(int i=0;i<36;i++){
 		parallelGroups.emplace_back();
 	}
-	ocr::line* left=NULL;
-	ocr::line* right=NULL;
-	ocr::line* top=NULL;
-	ocr::line* bottom=NULL;
-	for(std::vector<ocr::line>::iterator l=lines.begin();l!=lines.end();){
-		// remove lines at irrelevant angles
-		if(!(l->theta>M_PI*0.4 && l->theta<M_PI*0.6) && !(l->theta<M_PI*0.1 || l->theta>M_PI*0.9)){
-			l=lines.erase(l);
-			continue;
-		}
+	TokogramMrzLine* left=NULL;
+	TokogramMrzLine* right=NULL;
+	TokogramMrzLine* top=NULL;
+	TokogramMrzLine* bottom=NULL;
+	for(std::vector<TokogramMrzLine>::iterator l=lines.begin();l!=lines.end();){
 		// remove vertical lines close to the middle of the image
 		if((l->theta<M_PI*0.1 || l->theta>M_PI*0.9) && abs((int)l->r)<height/4){
 			l=lines.erase(l);
@@ -273,13 +143,13 @@ extern "C" JNIEXPORT jintArray Java_org_telegram_messenger_MrzRecognizer_findCor
 
 	// the text on the page tends to produce a lot of parallel lines - so we assume the top & bottom edges of the page
 	// are topmost & bottommost lines in the largest group of horizontal lines
-	std::vector<ocr::line>& largestParallelGroup=parallelGroups[0];
-	for(std::vector<std::vector<ocr::line>>::iterator group=parallelGroups.begin();group!=parallelGroups.end();++group){
+	std::vector<TokogramMrzLine>& largestParallelGroup=parallelGroups[0];
+	for(std::vector<std::vector<TokogramMrzLine>>::iterator group=parallelGroups.begin();group!=parallelGroups.end();++group){
 		if(largestParallelGroup.size()<group->size())
 			largestParallelGroup=*group;
 	}
 
-	for(std::vector<ocr::line>::iterator l=largestParallelGroup.begin();l!=largestParallelGroup.end();++l){
+	for(std::vector<TokogramMrzLine>::iterator l=largestParallelGroup.begin();l!=largestParallelGroup.end();++l){
 		// If the image is horizontal, we assume it's just the data page or an ID card so we're going for the topmost line.
 		// If it's vertical, it likely contains both the data page and the page adjacent to it so we're going for the line that is closest to the center of the image.
 		// Nobody in their right mind is going to be taking vertical pictures of ID cards, right?
@@ -363,9 +233,6 @@ extern "C" JNIEXPORT jintArray Java_org_telegram_messenger_MrzRecognizer_findCor
 			//LOGD("No perspective correction needed");
 		}
 	}
-
-	free(imgIn.pixel_data);
-	free(imgOut.pixel_data);
 
 	return result;
 }
@@ -576,49 +443,40 @@ extern "C" JNIEXPORT jobjectArray Java_org_telegram_messenger_MrzRecognizer_bina
 	return resultArray;
 }
 
-extern "C" JNIEXPORT jstring Java_org_telegram_messenger_MrzRecognizer_performRecognition(JNIEnv* env, jclass clasz, jobject bitmap, jint numRows, jint numCols, jobject jAssetManager){
-	AAssetManager* assets=AAssetManager_fromJava(env, jAssetManager);
-	AAsset* nnData=AAssetManager_open(assets, "secureid_ocr_nn.dat", AASSET_MODE_STREAMING);
-	if(!nnData){
-		LOGE("AAssetManager_open failed");
-		return NULL;
-	}
-	struct genann* ann=genann_init(150, 1, 90, 37);
-	AAsset_read(nnData, ann->weight, sizeof(double)*ann->total_weights);
-	AAsset_close(nnData);
-	std::string res;
-	const char* alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890<";
-	AndroidBitmapInfo info;
-	unsigned char* pixels;
-	AndroidBitmap_getInfo(env, bitmap, &info);
-	if(AndroidBitmap_lockPixels(env, bitmap, reinterpret_cast<void**>(&pixels))!=ANDROID_BITMAP_RESULT_SUCCESS){
-		LOGE("AndroidBitmap_lockPixels failed");
-		genann_free(ann);
-		return NULL;
-	}
-	double nnInput[150];
-	for(int row=0;row<numRows;row++){
-		for(int col=0;col<numCols;col++){
-			unsigned int offX=static_cast<unsigned int>(col*10);
-			unsigned int offY=static_cast<unsigned int>(row*15);
-			for(unsigned int y=0;y<15;y++){
-				for(unsigned int x=0;x<10;x++){
-					nnInput[y*10+x]=(double)pixels[(offY+y)*info.stride+offX+x]/255.0;
-				}
-			}
-			const double* nnOut=genann_run(ann, nnInput);
-			unsigned int bestIndex=0;
-			for(unsigned int i=0;i<37;i++){
-				if(nnOut[i]>nnOut[bestIndex])
-					bestIndex=i;
-			}
-			res+=alphabet[bestIndex];
-		}
-		if(row!=numRows-1)
-			res+="\n";
-	}
-	genann_free(ann);
-	return env->NewStringUTF(res.c_str());
+extern "C" JNIEXPORT jstring Java_org_telegram_messenger_MrzRecognizer_performRecognition(
+        JNIEnv* env, jclass, jobject bitmap, jint numRows, jint numCols) {
+    AndroidBitmapInfo info{};
+    if (AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS
+            || info.format != ANDROID_BITMAP_FORMAT_A_8 || numRows <= 0 || numCols <= 0
+            || static_cast<uint32_t>(numCols) > info.width / 10
+            || static_cast<uint32_t>(numRows) > info.height / 15 || info.stride < info.width) {
+        return nullptr;
+    }
+
+    const auto rows = static_cast<size_t>(numRows);
+    const auto cols = static_cast<size_t>(numCols);
+    std::string result(rows * cols + rows - 1, '\0');
+    uint8_t* pixels;
+    if (AndroidBitmap_lockPixels(env, bitmap, reinterpret_cast<void**>(&pixels)) != ANDROID_BITMAP_RESULT_SUCCESS) {
+        LOGE("AndroidBitmap_lockPixels failed");
+        return nullptr;
+    }
+    const bool recognized = tokogram_mrz_recognize(pixels, static_cast<size_t>(info.stride) * info.height,
+            info.stride, rows, cols, reinterpret_cast<uint8_t*>(result.data()), result.size());
+    AndroidBitmap_unlockPixels(env, bitmap);
+    return recognized ? env->NewStringUTF(result.c_str()) : nullptr;
+}
+
+extern "C" JNIEXPORT jint Java_org_telegram_messenger_MrzRecognizer_checksum(
+        JNIEnv* env, jclass, jstring text) {
+    const jsize length = env->GetStringLength(text);
+    const jchar* chars = env->GetStringChars(text, nullptr);
+    if (chars == nullptr) {
+        return 0;
+    }
+    const jint value = tokogram_mrz_checksum(chars, static_cast<size_t>(length));
+    env->ReleaseStringChars(text, chars);
+    return value;
 }
 
 extern "C" JNIEXPORT void Java_org_telegram_messenger_MrzRecognizer_setYuvBitmapPixels(JNIEnv* env, jclass clasz, jobject bitmap, jbyteArray jpixels){
